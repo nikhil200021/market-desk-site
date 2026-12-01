@@ -2,17 +2,18 @@
 """Build The Market Desk by Nick into ./site
 
 Usage:  python3 build.py
-        python3 build.py --from-html OLD/public/index.html --reports OLD/public/reports \
+        python3 build.py --from-html OLD/public/index.html --reports OLD/public/reports \\
                          --launch-img OLD/launch-img --out /path/to/site
         (the second form is what the Friday routine uses: it reads the editions and
         launches straight out of the page its own pipeline builds)
-Reads:  data/editions.json  (one object per edition, newest first or any order)
+Reads:  data/editions.json  (one object per edition, any order)
         data/launches.json  ({"updated": "...", "dubai": [...], "abudhabi": [...]})
         src/static/         (css, js, fonts, images, reports/*.pdf)
 Writes: site/  (deploy this folder to Netlify)
 
-To add an edition: append it to data/editions.json with the same fields as the
-others, put its PDF in src/static/reports/, run this script, deploy site/.
+Every page opens straight into a report, laid out as a stack of cards. A few cards
+in, the reading is interrupted by the report form; the cards after it stay softly
+locked until the visitor leaves their details (then the PDF downloads).
 """
 import argparse
 import hashlib
@@ -22,47 +23,23 @@ import re
 import shutil
 from datetime import date
 from pathlib import Path
+from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "site"
 STATIC = ROOT / "src" / "static"
 WA = "971507615216"
 SITE_URL = "https://marketdeskbynick.netlify.app"
-VER = hashlib.sha1((ROOT / "src" / "static" / "site.css").read_bytes() + (ROOT / "src" / "static" / "site.js").read_bytes()).hexdigest()[:8]
+VER = hashlib.sha1((STATIC / "site.css").read_bytes() + (STATIC / "site.js").read_bytes()).hexdigest()[:8]
 
 CITY = {
-    "dubai": {"name": "Dubai", "ar": "دبي", "cls": "city-dxb", "line": "Dubai line", "code": "DXB"},
-    "abudhabi": {"name": "Abu Dhabi", "ar": "أبوظبي", "cls": "city-auh", "line": "Abu Dhabi line", "code": "AUH"},
+    "dubai": {"name": "Dubai", "cls": "c-dxb"},
+    "abudhabi": {"name": "Abu Dhabi", "cls": "c-auh"},
 }
-
-# Chart inks: the editions' own data colours, darkened to read on a light ground.
-CHART_INK = {
-    "#E0C68E": "#C9A04A",  # gold
-    "#D6B87C": "#BE9545",  # deeper gold / sand
-    "#7FB0A3": "#4F9584",  # teal
-    "#8FBF9F": "#5FA37A",  # green-teal
-    "#9C9184": "#9A938A",  # grey
-    "#CC8659": "#BA6B3C",  # copper
-    "#171310": "#14171A",  # value text
-    "#F1EBE1": "#FFFFFF",
-}
-INK = "#14171A"
 
 
 def esc(s):
     return html.escape(str(s if s is not None else ""), quote=True)
-
-
-def chart_colour(h):
-    return CHART_INK.get(h.upper(), h)
-
-
-def recolour_svg(svg):
-    # value labels drawn outside short bars used the bar colour; on a light ground they must be ink
-    svg = re.sub(r'(<text[^>]*class="cv"[^>]*fill=")(#[0-9A-Fa-f]{6})(")',
-                 lambda m: m.group(1) + (INK if m.group(2).upper() != "#171310" else INK) + m.group(3), svg)
-    svg = re.sub(r"#[0-9A-Fa-f]{6}", lambda m: chart_colour(m.group(0)), svg)
-    return svg.replace('<svg ', '<svg role="img" ', 1)
 
 
 def d_parse(s):
@@ -88,29 +65,41 @@ def first_sentence(t):
     return m.group(1) if m else t
 
 
-ICON_WA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.8-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>'
-ICON_ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg>'
-ICON_DL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m0 0 4.5-4.5M12 15l-4.5-4.5M5 19h14"/></svg>'
-
-
 def wa_link(text):
-    from urllib.parse import quote
     return f"https://wa.me/{WA}?text={quote(text)}"
 
 
+def svg_chart(svg):
+    return svg.replace("<svg ", '<svg role="img" class="chart" ', 1)
+
+
+def read_minutes(e):
+    words = len(re.findall(r"\w+", " ".join([e.get("take", ""), e.get("wide_d", ""), e.get("wide_cap", "")] +
+                                          [s.get("d", "") for s in e.get("small", [])])))
+    return max(2, round(words / 180) + 2)
+
+
+ICON_WA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.8-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>'
+ICON_ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg>'
+ICON_LEFT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M19 12H5M11 6l-6 6 6 6"/></svg>'
+ICON_DL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m0 0 4.5-4.5M12 15l-4.5-4.5M5 19h14"/></svg>'
+ICON_LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M7 11V8a5 5 0 0 1 10 0v3M6 11h12v9H6z"/></svg>'
+ICON_DOWN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m0 0 6-6m-6 6-6-6"/></svg>'
+
+
+PULSE = """<div class="pulse" aria-hidden="true"><svg viewBox="0 0 1000 260" preserveAspectRatio="none"><defs><linearGradient id="pl" x1="0" x2="1"><stop offset="0" stop-color="#3F72F2" stop-opacity="0"/><stop offset=".35" stop-color="#6E97FF"/><stop offset="1" stop-color="#DCE6FF"/></linearGradient><linearGradient id="pa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3F72F2" stop-opacity=".35"/><stop offset="1" stop-color="#3F72F2" stop-opacity="0"/></linearGradient></defs><path class="ar" d="M0 230 C90 222 140 200 210 206 S330 168 400 176 S520 120 590 132 S700 96 770 88 S880 60 940 44 L1000 30 L1000 260 L0 260Z"/><path class="ln" d="M0 230 C90 222 140 200 210 206 S330 168 400 176 S520 120 590 132 S700 96 770 88 S880 60 940 44 L1000 30"/><circle class="dot" cx="1000" cy="30" r="4"/></svg></div>"""
+
+
 # ------------------------------------------------------------------ layout
-def page(title, desc, body, current="", path="/", extra_head=""):
-    nav = [("/editions/", "Editions", '<i class="pip two"></i>', "editions"),
-           ("/launches/", "Launches", '<i class="pip" style="--c:var(--new)"></i>', "launches"),
-           ("/#about", "About Nick", "", "about")]
-    def links():
-        return "".join(
-            f'<a href="{h}"{" aria-current=page" if k == current else ""}>{p}{t}</a>' for h, t, p, k in nav)
+def page(title, desc, body, current="", path="/", report=False):
+    nav = [("/editions/", "Reports", "editions"), ("/launches/", "Launches", "launches"), ("/#about", "About", "about")]
+    links = "".join(f'<a href="{h}"{" aria-current=page" if k == current else ""}>{t}</a>' for h, t, k in nav)
+    progress = '<div class="progress" aria-hidden="true"><i></i></div>' if report else ""
     return f"""<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
 <meta property="og:title" content="{esc(title)}">
@@ -118,46 +107,42 @@ def page(title, desc, body, current="", path="/", extra_head=""):
 <meta property="og:type" content="website">
 <meta property="og:url" content="{SITE_URL}{path}">
 <meta property="og:image" content="{SITE_URL}/assets/img/nick.jpg">
-<meta name="theme-color" content="#14171A">
+<meta name="theme-color" content="#050913">
 <link rel="canonical" href="{SITE_URL}{path}">
-<link rel="preload" href="/assets/fonts/barlow-condensed-700-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/assets/fonts/barlow-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css?v={VER}">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-{extra_head}
+<script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
-<header class="mast">
+<div class="sky" aria-hidden="true"><i class="g1"></i><i class="g2"></i><i class="g3"></i><span class="grain"></span></div>
+<header class="top">
+  {progress}
   <div class="wrap">
-    <a class="brand" href="/"><b>The Market Desk</b><span>by Nick</span></a>
-    <nav aria-label="Main">{links()}</nav>
-    <a class="btn cta" aria-label="Talk to Nick on WhatsApp" href="{wa_link("Hi Nick, I saw your market desk and would like to talk about investing in the UAE.")}">{ICON_WA}<span>Talk to Nick</span></a>
+    <a class="brand" href="/"><span class="mark" aria-hidden="true">M</span><span class="bt"><b>The Market Desk</b><i>by Nick</i></span></a>
+    <nav aria-label="Main">{links}</nav>
+    <a class="btn btn-sm" href="{wa_link("Hi Nick, I saw your market desk and would like to talk about investing in the UAE.")}" aria-label="Talk to Nick on WhatsApp">{ICON_WA}<span>Talk to Nick</span></a>
   </div>
 </header>
-<nav class="navrow" aria-label="Main"><div class="wrap">{links()}</div></nav>
 <main>
 {body}
 </main>
 <footer class="foot">
   <div class="wrap">
-    <div>
-      <a class="brand" href="/"><b>The Market Desk</b><span>by Nick</span></a>
-      <p style="margin-top:14px;max-width:38ch">Dubai and Abu Dhabi property, read from what is actually registered and announced. By Nikhil Suryakanth, Investment Consultant at Ownerss.</p>
-    </div>
-    <div>
-      <h3>The lines</h3>
-      <ul>
-        <li><a class="legend-line" href="/editions/#dubai"><i style="--c:var(--dxb)"></i>Dubai editions</a></li>
-        <li><a class="legend-line" href="/editions/#abudhabi"><i style="--c:var(--auh)"></i>Abu Dhabi editions</a></li>
-        <li><a class="legend-line" href="/launches/"><i style="--c:var(--new)"></i>Upcoming launches</a></li>
-      </ul>
-    </div>
-    <div>
-      <h3>Talk to Nick</h3>
-      <ul>
-        <li><a href="{wa_link("Hi Nick, I'd like to book a private consultation with you. When would suit?")}">WhatsApp +971 50 761 5216</a></li>
-        <li><a href="/#report">Get the latest report</a></li>
-      </ul>
+    <div class="foot-grid">
+      <div>
+        <a class="brand" href="/"><span class="mark" aria-hidden="true">M</span><span class="bt"><b>The Market Desk</b><i>by Nick</i></span></a>
+        <p>Dubai and Abu Dhabi property, read from what is actually registered and announced. By Nikhil Suryakanth, Investment Consultant at Ownerss.</p>
+      </div>
+      <div>
+        <h3>Read</h3>
+        <ul><li><a href="/editions/#dubai">Dubai reports</a></li><li><a href="/editions/#abudhabi">Abu Dhabi reports</a></li><li><a href="/launches/">Upcoming launches</a></li></ul>
+      </div>
+      <div>
+        <h3>Talk to Nick</h3>
+        <ul><li><a href="{wa_link("Hi Nick, I'd like to book a private consultation with you. When would suit?")}">WhatsApp +971 50 761 5216</a></li><li><a href="/#report">Get the latest report</a></li></ul>
+      </div>
     </div>
     <p class="fine">© {date.today().year} The Market Desk by Nick. Market commentary for information only, not financial advice. Figures are drawn from the published sources named in each report and dated accordingly. Abu Dhabi freehold for foreign owners applies only in designated investment zones; confirm the designation for any specific property.</p>
   </div>
@@ -168,290 +153,236 @@ def page(title, desc, body, current="", path="/", extra_head=""):
 """
 
 
-# ------------------------------------------------------------------ components
-def line_strip(eds, here, city, open_end=True):
-    c = CITY[city]
-    items = []
-    for e in eds:
-        cls = "stop here" if e is here else "stop"
-        cur = ' aria-current="page"' if e is here else ""
-        items.append(f'<li class="{cls}"><a href="{ed_url(e)}"{cur}><span class="dot"></span>'
-                     f'<time datetime="{e["date"]}">{short_date(e["date"])}</time><span class="t">{esc(e["title"])}</span></a></li>')
-    return f"""<div class="linebar {c['cls']}">
-  <div class="wrap">
-    <div class="line-id"><strong><i></i>{c['line']}</strong><span class="ar" lang="ar">{c['ar']}</span></div>
-    <div class="strip" aria-label="{c['line']}, recent editions">
-      <ol class="stops{' open-end' if open_end else ''}" style="--n:{len(eds)}">{''.join(items)}</ol>
-      <span class="train" aria-hidden="true"></span>
-    </div>
-  </div>
-</div>"""
+# ------------------------------------------------------------------ report cards
+def card(inner, cls="", attrs=""):
+    return f'<section class="card reveal {cls}"{attrs}>{inner}</section>'
 
 
-def station_head(e, level="h1", link=False):
+def hero_card(e):
     c = CITY[e["city"]]
-    d = d_parse(e["date"])
-    title = esc(e["title"])
-    if link:
-        title = f'<a href="{ed_url(e)}" style="text-decoration:none">{title}</a>'
-    return f"""<div class="code" aria-hidden="true"><b>{d.day}</b><span>{d.strftime('%b')}</span></div>
-<div>
-  <{level}>{title}</{level}>
-  <p class="strap"><span class="where">{c['name']} <span class="ar" lang="ar">{c['ar']}</span></span><time datetime="{e['date']}">{esc(e['datelong'])}</time><span>{esc(e['badge_d'])}</span></p>
-</div>"""
+    return card(f"""
+  <div class="chips"><span class="chip city {c['cls']}">{c['name']}</span><span class="chip"><time datetime="{e['date']}">{esc(e['datelong'])}</time></span><span class="chip ghost">{read_minutes(e)} min read</span></div>
+  <h1 class="display">{esc(e['title'])}</h1>
+  <p class="strap">{esc(e['badge_d'])}</p>
+  <div class="read">
+    <p>{esc(e['take'])}</p>
+  </div>
+  <div class="byline"><img src="/assets/img/nick.jpg" alt="" width="48" height="48"><div><b>Nick</b><span>Investment Consultant, Ownerss</span></div></div>
+  <a class="cue" href="#numbers">Keep reading {ICON_DOWN}</a>
+  {PULSE}""", "hero")
 
 
-def board(e):
-    rows = []
+def numbers_card(e):
+    tiles = []
     for k in e["kpis"]:
-        rows.append(f'<tr><th scope="row"><i style="--k:{chart_colour(k.get("col", "#9C9184"))}"></i>{esc(k["label"])}</th>'
-                    f'<td class="v">{esc(k["val"])}<small>{esc(k["unit"])}</small></td>'
-                    f'<td class="s"><b>{esc(k["sub"])}</b>{esc(k["note"])}</td></tr>')
-    return f"""<div class="board">
-  <div class="board-head"><span>The numbers</span><span>{short_date(e['date'])} · {CITY[e['city']]['name']}</span></div>
-  <table>{''.join(rows)}</table>
-</div>"""
+        tiles.append(f"""<div class="kpi" style="--k:{esc(k.get('col', '#8FB4FF'))}">
+  <span class="kl">{esc(k['label'])}</span>
+  <span class="kv"><b data-count="{esc(k['val'])}">{esc(k['val'])}</b><small>{esc(k['unit'])}</small></span>
+  <span class="ks">{esc(k['sub'])}</span>
+  <span class="kn">{esc(k['note'])}</span>
+</div>""")
+    return card(f"""<h2>The numbers</h2><div class="kpis">{''.join(tiles)}</div>""", "numbers", ' id="numbers"')
 
 
-def ticket(report_label, pdf=None, form="report-request", heading="Get the full report",
-           sub="The full edition as a PDF, with every source. Free.", button="Send me the report", extra_hidden="", anchor="report"):
+def chart_card(e):
+    legend = "".join(f'<li><i style="--c:{esc(col)}"></i>{esc(lbl)}</li>' for col, lbl in e.get("legend", []))
+    return card(f"""<h2>{esc(e['wide_t'])}</h2>
+<p class="sub">{esc(e['wide_d'])}</p>
+<ul class="legend">{legend}</ul>
+<div class="chart-d">{svg_chart(e['wide_svg'])}</div>
+<div class="chart-m">{svg_chart(e.get('wide_mob') or e['wide_svg'])}</div>
+<p class="cap">{esc(e['wide_cap'])}</p>""", "chartcard")
+
+
+def gate_card(label, pdf=None, form="report-request", heading="The full report continues.",
+              sub=None, button="Send me the full report", extra_hidden="", anchor="report", cover=None):
+    if sub is None:
+        sub = ("You have read the summary. The full PDF has every chart, the sources behind each figure, and what I would do next. It is free."
+               if pdf else "Leave your details and I will send you this report, usually the same day. It is free.")
     pdf_attr = f' data-pdf="/assets/{esc(pdf)}"' if pdf else ""
-    tag = '<span class="pdf">PDF</span>' if pdf else '<span class="pdf">INFO</span>'
-    done_dl = (f'<a class="btn" href="/assets/{esc(pdf)}" download>{ICON_DL}<span>Download the PDF</span></a>' if pdf else "")
-    done_text = ("Your report is downloading. If it does not start, use the button below. I will also send new editions your way."
+    done_dl = (f'<a class="btn" href="/assets/{esc(pdf)}" download>{ICON_DL}<span>Download the full report</span></a>' if pdf else "")
+    done_text = ("Your report is downloading, and the rest of this page is now open. I will send you new reports as they land."
                  if pdf else ("Thank you. I will send you the details on WhatsApp or email, usually the same day." if form == "launch-interest"
-                              else "Thank you. I will send you this report on WhatsApp or email, usually the same day."))
-    return f"""<aside class="ticket" id="{anchor}"{pdf_attr}>
-  <div class="ticket-head">{tag}<h2>{esc(heading)}</h2><p>{esc(sub)}</p></div>
+                              else "Thank you. The rest of this page is now open, and I will send you the report on WhatsApp or email, usually the same day."))
+    cc = "".join(f'<option value="{c}"{" selected" if c == "+971" else ""}>{n} {c}</option>' for n, c in [
+        ("UAE", "+971"), ("UK", "+44"), ("India", "+91"), ("US/CA", "+1"), ("KSA", "+966"), ("Qatar", "+974"),
+        ("Kuwait", "+965"), ("Bahrain", "+973"), ("Oman", "+968"), ("Pakistan", "+92"), ("Russia", "+7"),
+        ("China", "+86"), ("Singapore", "+65"), ("Germany", "+49"), ("France", "+33"), ("S. Africa", "+27"),
+        ("Australia", "+61"), ("Nigeria", "+234")])
+    return f"""<section class="card reveal gate" id="{anchor}"{pdf_attr}>
+  <div class="gate-glow" aria-hidden="true"></div>
+  <div class="gate-copy">
+    {cover or ""}
+    <h2 class="display-2">{esc(heading)}</h2>
+    <p>{esc(sub)}</p>
+    <ul class="perks"><li>Every chart and source</li><li>New reports as they land</li><li>No spam, reply STOP any time</li></ul>
+  </div>
   <form name="{form}" method="POST" action="/thanks/" data-netlify="true" netlify-honeypot="company">
     <input type="hidden" name="form-name" value="{form}">
-    <input type="hidden" name="report" value="{esc(report_label)}">
+    <input type="hidden" name="report" value="{esc(label)}">
     {extra_hidden}
     <input type="hidden" name="phone" value="">
     <p class="hp"><label>Company <input name="company" tabindex="-1" autocomplete="off"></label></p>
     <label class="field"><span>Name</span><input name="name" required autocomplete="name" placeholder="Your full name"></label>
-    <div class="field"><span id="ph-{form}">Phone or WhatsApp</span>
-      <div class="phone">
-        <select name="cc" aria-label="Country code">{''.join(f'<option value="{c}"{" selected" if c == "+971" else ""}>{n} {c}</option>' for n, c in [("UAE", "+971"), ("UK", "+44"), ("India", "+91"), ("US/CA", "+1"), ("KSA", "+966"), ("Qatar", "+974"), ("Kuwait", "+965"), ("Bahrain", "+973"), ("Oman", "+968"), ("Pakistan", "+92"), ("Russia", "+7"), ("China", "+86"), ("Singapore", "+65"), ("Germany", "+49"), ("France", "+33"), ("S. Africa", "+27"), ("Australia", "+61"), ("Nigeria", "+234")])}</select>
-        <input name="num" type="tel" required autocomplete="tel-national" inputmode="tel" placeholder="50 123 4567" pattern="[0-9 ()\\-]{{5,16}}" aria-labelledby="ph-{form}">
-      </div>
+    <div class="field"><span id="ph-{anchor}">Phone or WhatsApp</span>
+      <div class="phone"><select name="cc" aria-label="Country code">{cc}</select><input name="num" type="tel" required autocomplete="tel-national" inputmode="tel" placeholder="50 123 4567" pattern="[0-9 ()\\-]{{5,16}}" aria-labelledby="ph-{anchor}"></div>
     </div>
     <label class="field"><span>Email</span><input name="email" type="email" required autocomplete="email" placeholder="you@example.com"></label>
-    <label class="consent"><input type="checkbox" name="consent" value="yes" required><span>Nick may contact me about this and future market updates. No spam; reply STOP any time.</span></label>
-    <button class="btn" type="submit">{esc(button)}</button>
+    <label class="consent"><input type="checkbox" name="consent" value="yes" required><span>Nick may contact me about this and future market updates.</span></label>
+    <button class="btn btn-lg" type="submit">{esc(button)} {ICON_ARROW}</button>
     <p class="form-err" role="alert" data-msg="That did not go through. Check your connection and try again, or message Nick on WhatsApp.">That did not go through. Check your connection and try again, or message Nick on WhatsApp.</p>
   </form>
   <div class="done" aria-live="polite">
-    <h3>You are on the list</h3>
+    <h3 class="display-2">Thank you.</h3>
     <p>{done_text}</p>
-    {done_dl}
-    <a class="btn ghost" href="{wa_link('Hi Nick, I just requested ' + report_label + ' from your market desk.')}">{ICON_WA}<span>Message Nick</span></a>
+    <div class="done-actions">{done_dl}<a class="btn btn-ghost" href="{wa_link('Hi Nick, I just requested ' + label + ' from your market desk.')}">{ICON_WA}<span>Message Nick</span></a></div>
   </div>
-</aside>"""
+</section>"""
 
 
-def launch_stop(x, city):
+def locked_zone(e):
+    smalls = "".join(card(f'<h3>{esc(s["t"])}</h3><p class="sub">{esc(s["d"])}</p>{svg_chart(s["svg"])}', "small") for s in e.get("small", []))
+    watch = "".join(f'<li><span class="n">{i:02d}</span><div><b>{esc(a)}</b><span>{esc(b)}</span></div></li>' for i, (a, b) in enumerate(e.get("watch", []), 1))
+    return f"""<div class="locked-zone" data-lock>
+  <div class="smalls">{smalls}</div>
+  {card(f'<h2>What I am watching next</h2><ul class="watch">{watch}</ul>', 'watchcard')}
+  <a class="unlock-pill" href="#report">{ICON_LOCK}<span>Get the full report to open this section</span></a>
+</div>"""
+
+
+def cover_html(e):
+    c = CITY[e["city"]]
+    return (f'<div class="cover" aria-hidden="true"><i></i><i></i><b><small>The Market Desk · {c["name"]}</small>'
+            f'<span><strong>{esc(e["title"])}</strong><u></u></span><em>{esc(e["datelong"])}</em></b></div>')
+
+
+def report_flow(e, pdf):
+    c = CITY[e["city"]]
+    return (hero_card(e) + numbers_card(e) + chart_card(e) +
+            gate_card(f"{c['name']} report, {e['datelong']}", pdf, cover=cover_html(e)) + locked_zone(e))
+
+
+def neighbours_card(prev_e, next_e, city):
+    def link(x, cls, word, icon_left):
+        if not x:
+            return '<span class="np-empty"></span>'
+        inner = f'<small>{word}</small><b>{esc(x["title"])}</b><span>{short_date(x["date"])}</span>'
+        return f'<a class="np {cls}" href="{ed_url(x)}">{ICON_LEFT if icon_left else ""}<span class="np-t">{inner}</span>{"" if icon_left else ICON_ARROW}</a>'
+    return card(f'<nav class="neighbours" aria-label="{CITY[city]["name"]} reports">{link(prev_e, "pv", "Previous report", True)}{link(next_e, "nx", "Next report", False)}</nav>', "plain")
+
+
+def launch_tile(x, city):
     s = x["status"]
     now = " now" if s.lower().startswith(("now", "just")) else ""
-    img = f'<img src="/assets/{esc(x["img"])}" alt="{esc(x["name"])}, {esc(x["tag"])}" loading="lazy" width="640" height="400">' if x.get("img") else ""
-    price = x["price"] if len(x["price"]) < 28 else "Pricing inside"
-    return f"""<li class="lstop"><a href="/launches/{slug(x['name'])}/">
-  <span class="dot" aria-hidden="true"></span>
-  <span class="plate">{img}</span>
-  <span class="lmeta"><span class="chip status{now}">{esc(s)}</span><span class="chip">{CITY[city]['name']}</span></span>
-  <h3>{esc(x['name'])}</h3>
-  <span class="dev">{esc(x['dev'])} · {esc(x['tag'])}</span>
-  <span class="price">{esc(price)}</span>
-</a></li>"""
-
-
-def launch_line(items):
-    return f"""<div class="bline-wrap"><ol class="bline" style="--n:{len(items)}">{''.join(launch_stop(x, c) for x, c in items)}</ol></div>"""
+    img = f'<img src="/assets/{esc(x["img"])}" alt="" loading="lazy" width="640" height="440">' if x.get("img") else ""
+    price = x["price"] if len(x["price"]) < 30 else "Pricing on request"
+    return f"""<a class="ltile" href="/launches/{slug(x['name'])}/">
+  <span class="lph">{img}</span>
+  <span class="lbody"><span class="chips"><span class="chip status{now}">{esc(s)}</span><span class="chip">{CITY[city]['name']}</span></span>
+  <b class="lname">{esc(x['name'])}</b><span class="ldev">{esc(x['dev'])} · {esc(x['tag'])}</span><span class="lprice">{esc(price)}</span></span>
+</a>"""
 
 
 # ------------------------------------------------------------------ pages
+def build_edition(e, eds_city, i):
+    c = CITY[e["city"]]
+    prev_e = eds_city[i - 1] if i > 0 else None
+    next_e = eds_city[i + 1] if i + 1 < len(eds_city) else None
+    body = f"""<div class="stack {c['cls']}">
+  <a class="back reveal" href="/editions/">{ICON_LEFT}<span>All reports</span></a>
+  {report_flow(e, e.get('pdf'))}
+  {neighbours_card(prev_e, next_e, e['city'])}
+</div>"""
+    title = f"{e['title']} · {c['name']} report, {short_date(e['date'])} {d_parse(e['date']).year} · The Market Desk by Nick"
+    return page(title, first_sentence(e["take"]), body, "editions", ed_url(e), report=True)
+
+
 def build_home(eds, launches):
     latest = eds[0]
-    city = latest["city"]
-    same = [e for e in eds if e["city"] == city][:7][::-1]
-    other_city = "abudhabi" if city == "dubai" else "dubai"
+    c = CITY[latest["city"]]
+    other_city = "abudhabi" if latest["city"] == "dubai" else "dubai"
     other = next((e for e in eds if e["city"] == other_city), None)
-    pdf = latest.get("pdf")
+    same = [e for e in eds if e["city"] == latest["city"]]
 
     other_html = ""
     if other:
         oc = CITY[other_city]
-        mini = "".join(f'<div><span>{esc(k["label"])}</span><b>{esc(k["val"])}<small>{esc(k["unit"])}</small></b></div>' for k in other["kpis"][:3])
-        other_html = f"""<section class="platform {oc['cls']}">
-  <div class="wrap">
-    <div class="p-head"><h2><i></i>Meanwhile on the {oc['name']} line</h2></div>
-    <div class="interchange">
-      <div class="station">{station_head(other, 'h3', link=True)}<p class="take">{esc(other['take'])}</p></div>
-      <div><div class="mini-board">{mini}</div><p style="margin-top:22px"><a class="more" href="{ed_url(other)}">Read this edition {ICON_ARROW}</a></p></div>
-    </div>
-  </div>
-</section>"""
+        k = other["kpis"][0]
+        other_html = card(f"""<div class="split">
+  <div><div class="chips"><span class="chip city {oc['cls']}">{oc['name']}</span><span class="chip">{esc(other['datelong'])}</span></div>
+  <h2 class="display-2"><a href="{ed_url(other)}">{esc(other['title'])}</a></h2>
+  <p class="sub">{esc(first_sentence(other['take']))}</p>
+  <a class="link" href="{ed_url(other)}">Read the {oc['name']} report {ICON_ARROW}</a></div>
+  <div class="bigstat"><span class="kl">{esc(k['label'])}</span><b data-count="{esc(k['val'])}">{esc(k['val'])}</b><small>{esc(k['unit'])}</small><span class="ks">{esc(k['sub'])}</span></div>
+</div>""", f"teaser {oc['cls']}")
 
     all_l = [(x, "dubai") for x in launches.get("dubai", [])] + [(x, "abudhabi") for x in launches.get("abudhabi", [])]
-    cards = launch_line(all_l[:6])
+    tiles = "".join(launch_tile(x, k) for x, k in all_l)
+    launches_html = card(f"""<div class="row-head"><h2>Upcoming launches</h2><a class="link" href="/launches/">All {len(all_l)} {ICON_ARROW}</a></div>
+<p class="sub">New projects worth knowing about in Dubai and Abu Dhabi. Updated {esc(launches.get('updated', ''))}.</p>
+<div class="rail" tabindex="0" aria-label="Upcoming launches">{tiles}</div>""", "launches")
 
-    body = f"""{line_strip(same, latest, city)}
-<section class="concourse {CITY[city]['cls']}">
-  <div class="wrap">
-    <div class="station">
-      {station_head(latest)}
-      <p class="take">{esc(latest['take'])}</p>
-      <div class="hero-actions"><a class="btn only-narrow" href="#report">{ICON_DL}<span>Get the full report</span></a><a class="more" href="{ed_url(latest)}">Read the full edition, charts and sources {ICON_ARROW}</a></div>
-      {board(latest)}
-    </div>
-    {ticket(f"{CITY[city]['name']} edition, {latest['datelong']}", pdf)}
-  </div>
-</section>
-{other_html}
-<section class="platform city-new">
-  <div class="wrap">
-    <div class="p-head"><h2><i></i>Opening soon</h2><p>New and upcoming launches worth knowing about, in Dubai and Abu Dhabi. Updated {esc(launches.get('updated', ''))}.</p></div>
-    {cards}
-    <p style="margin-top:32px"><a class="more" href="/launches/">All {len(all_l)} launches {ICON_ARROW}</a></p>
-  </div>
-</section>
-<section class="platform dark" id="about">
-  <div class="wrap about">
-    <figure class="portrait"><img src="/assets/img/nick.jpg" alt="Nick, investment consultant at Ownerss" loading="lazy" width="800" height="1000"><figcaption><b>Nick</b><span>Investment Consultant · Ownerss</span></figcaption></figure>
-    <div>
-      <h2>Hi, I'm Nick. I read the market from the developer's side.</h2>
-      <p class="lede">For four years I worked inside some of Dubai's biggest developers, including Sobha, Binghatti and BnW. I've seen how launches are priced, how payment plans are built and what really happens to a unit between launch day and handover.</p>
-      <p>Today I bring that inside view to investors directly as an investment consultant at Ownerss. My job is to put your capital into the right project, at the right entry, with a clear exit in mind. Just as often, it's steering you away from the ones that only look good in a brochure.</p>
-      <ul class="facts">
-        <li><b>AED 347M+</b><span><strong>Capital consulted</strong>Off-plan and prime</span></li>
-        <li><b>10+</b><span><strong>Nationalities</strong>India, the UK, the US and beyond</span></li>
-        <li><b>4 years</b><span><strong>In Dubai real estate</strong>Developer side to advisory</span></li>
-        <li><b>3</b><span><strong>Developers worked inside</strong>Sobha, Binghatti and BnW</span></li>
-      </ul>
-      <p style="margin-top:28px"><a class="btn light" href="{wa_link("Hi Nick, I'd like to book a private consultation with you. When would suit?")}">{ICON_WA}<span>Book a private consultation</span></a></p>
-    </div>
-  </div>
-</section>
-<section class="platform {CITY[city]['cls']}">
-  <div class="wrap final">
-    <div>
-      <h2>Ride the line with me. New editions, straight to you.</h2>
-      <p>Leave your details and I'll send you the latest {CITY[city]['name']} report now, then each new edition and launch as it lands. One message, no noise.</p>
-    </div>
-    {ticket("Updates list and latest report", pdf, heading="Get the next edition", sub="Latest report now, new editions as they land.", button="Send me updates", anchor="updates")}
-  </div>
-</section>"""
-    return page("The Market Desk by Nick · Dubai & Abu Dhabi property, read daily",
-                "Nick reads what is actually registered and announced in Dubai and Abu Dhabi property each day and turns it into a short, sourced read for investors.",
-                body, "home", "/")
+    recent = "".join(f'<li><a href="{ed_url(e)}"><time>{short_date(e["date"])}</time><span class="chip city {CITY[e["city"]]["cls"]}">{CITY[e["city"]]["name"]}</span><b>{esc(e["title"])}</b>{ICON_ARROW}</a></li>' for e in eds[1:9])
+    recent_html = card(f"""<div class="row-head"><h2>Recent reports</h2><a class="link" href="/editions/">All {len(eds)} {ICON_ARROW}</a></div><ul class="list">{recent}</ul>""", "recent")
 
-
-def build_edition(e, eds_city, i):
-    c = CITY[e["city"]]
-    lo, hi = max(0, i - 3), min(len(eds_city), i + 4)
-    window = eds_city[lo:hi]
-    prev_e = eds_city[i - 1] if i > 0 else None
-    next_e = eds_city[i + 1] if i + 1 < len(eds_city) else None
-    legend = "".join(f'<li><i style="--c:{chart_colour(col)}"></i>{esc(lbl)}</li>' for col, lbl in e.get("legend", []))
-    smalls = "".join(f'<figure class="figure"><h3>{esc(s["t"])}</h3><p class="d">{esc(s["d"])}</p>{recolour_svg(s["svg"])}</figure>' for s in e.get("small", []))
-    watch = "".join(f'<li><span class="dot" aria-hidden="true"></span><div><b>{esc(a)}</b><span>{esc(b)}</span></div></li>' for a, b in e.get("watch", []))
-    def np(x, cls, word):
-        if not x:
-            return f'<span class="empty"></span>'
-        return f'<a class="{cls}" href="{ed_url(x)}"><small>{word}</small><b>{short_date(x["date"])} · {esc(x["title"])}</b></a>'
-    body = f"""{line_strip(window, e, e['city'], open_end=next_e is not None)}
-<section class="concourse {c['cls']}" style="padding-bottom:0">
-  <div class="wrap ed-grid">
-    <div class="ed-main">
-      <div class="station">
-        {station_head(e)}
-      </div>
-      <p style="margin-top:18px"><a class="btn only-narrow" href="#report">{ICON_DL}<span>Get the full report</span></a></p>
-      <section>
-        <h2>Nick's read</h2>
-        <p class="read">{esc(e['take'])}</p>
-      </section>
-      <section>{board(e)}</section>
-      <section>
-        <figure class="figure">
-          <h3>{esc(e['wide_t'])}</h3>
-          <p class="d">{esc(e['wide_d'])}</p>
-          <ul class="legend">{legend}</ul>
-          <div class="chart-d">{recolour_svg(e['wide_svg'])}</div>
-          <div class="chart-m">{recolour_svg(e.get('wide_mob') or e['wide_svg'])}</div>
-          <figcaption>{esc(e['wide_cap'])}</figcaption>
-        </figure>
-      </section>
-      <section>
-        <h2>The detail</h2>
-        <div class="smalls">{smalls}</div>
-      </section>
-      <section>
-        <h2>Next stops to watch</h2>
-        <ul class="watch">{watch}</ul>
-      </section>
-      <nav class="next-prev" aria-label="Along the {c['line']}">{np(prev_e, 'pv', 'Previous stop')}{np(next_e, 'nx', 'Next stop')}</nav>
+    about_html = card(f"""<div class="about">
+  <figure class="portrait"><img src="/assets/img/nick.jpg" alt="Nick, investment consultant at Ownerss" loading="lazy" width="640" height="800"></figure>
+  <div>
+    <h2 class="display-2">I read the market from the developer's side.</h2>
+    <p class="lede">For four years I worked inside some of Dubai's biggest developers, including Sobha, Binghatti and BnW. I've seen how launches are priced, how payment plans are built and what really happens to a unit between launch day and handover.</p>
+    <p>Today I bring that inside view to investors directly as an investment consultant at Ownerss. My job is to put your capital into the right project, at the right entry, with a clear exit in mind. Just as often, it's steering you away from the ones that only look good in a brochure.</p>
+    <div class="facts">
+      <div><b>AED 347M+</b><span>Capital consulted</span></div>
+      <div><b>10+</b><span>Nationalities</span></div>
+      <div><b>4 years</b><span>In Dubai real estate</span></div>
     </div>
-    {ticket(f"{c['name']} edition, {e['datelong']}", e.get('pdf'), sub=("The full edition as a PDF, with every source. Free." if e.get('pdf') else "Older editions are sent on request. Leave your details and I will send it to you."))}
+    <a class="btn" href="{wa_link("Hi Nick, I'd like to book a private consultation with you. When would suit?")}">{ICON_WA}<span>Book a private consultation</span></a>
   </div>
-</section>
-<div style="height:clamp(40px,6vw,80px)"></div>"""
-    title = f"{e['title']} · {c['name']}, {short_date(e['date'])} {d_parse(e['date']).year} · The Market Desk by Nick"
-    return page(title, first_sentence(e["take"]), body, "editions", ed_url(e))
+</div>""", "aboutcard", ' id="about"')
+
+    body = f"""<div class="stack {c['cls']}">
+  {report_flow(latest, latest.get('pdf'))}
+  {neighbours_card(same[1] if len(same) > 1 else None, None, latest['city'])}
+  {other_html}
+  {launches_html}
+  {about_html}
+  {recent_html}
+</div>"""
+    return page("The Market Desk by Nick · Dubai & Abu Dhabi property, read properly",
+                "Nick reads what is actually registered and announced in Dubai and Abu Dhabi property and turns it into a short, sourced report for investors.",
+                body, "home", "/", report=True)
 
 
 def build_editions_index(eds):
-    cols = []
-    for key in ("dubai", "abudhabi"):
-        c = CITY[key]
-        lst = [e for e in eds if e["city"] == key]
-        out, month = [], None
-        for j, e in enumerate(lst):
-            m = d_parse(e["date"]).strftime("%B %Y")
-            if m != month:
-                out.append(f'<li class="month">{m}</li>')
-                month = m
-            cls = "vstop latest" if j == 0 else "vstop"
-            out.append(f'<li class="{cls}"><a href="{ed_url(e)}"><span class="dot" aria-hidden="true"></span><time datetime="{e["date"]}">{short_date(e["date"])}</time><span class="t">{esc(e["title"])}</span></a></li>')
-        cols.append(f"""<section class="vline {c['cls']}" id="{key}" data-city-panel="{key}">
-  <h2><i class="pip" style="--c:var(--line);width:18px;height:18px"></i>{c['line']} <span class="ar" lang="ar">{c['ar']}</span></h2>
-  <ol class="vstops">{''.join(out)}</ol>
-</section>""")
-    body = f"""<section class="page-head">
-  <div class="wrap">
-    <h1>Every edition, stop by stop.</h1>
-    <p>{len(eds)} sourced reads on the Dubai and Abu Dhabi markets, newest first. Each stop is one day: what was registered or announced, what it means, and the numbers behind it.</p>
-    <div class="tabs" role="group" aria-label="Show line">
-      <button class="tab" type="button" data-city-tab="all" aria-pressed="true">Both lines</button>
-      <button class="tab" type="button" data-city-tab="dubai" aria-pressed="false"><i style="--c:var(--dxb)"></i>Dubai</button>
-      <button class="tab" type="button" data-city-tab="abudhabi" aria-pressed="false"><i style="--c:var(--auh)"></i>Abu Dhabi</button>
-    </div>
-  </div>
-</section>
-<div class="wrap lines">{''.join(cols)}</div>"""
-    return page("All editions · The Market Desk by Nick", "Every Dubai and Abu Dhabi market edition, newest first.", body, "editions", "/editions/")
+    groups, month = [], None
+    for e in eds:
+        m = d_parse(e["date"]).strftime("%B %Y")
+        if m != month:
+            groups.append((m, []))
+            month = m
+        groups[-1][1].append(e)
+    out = []
+    for m, lst in groups:
+        rows = "".join(f'''<li data-city="{e['city']}"><a href="{ed_url(e)}"><time datetime="{e['date']}"><b>{d_parse(e['date']).day}</b>{d_parse(e['date']).strftime('%b')}</time><span class="chip city {CITY[e['city']]['cls']}">{CITY[e['city']]['name']}</span><span class="lt"><b>{esc(e['title'])}</b><span>{esc(first_sentence(e['take']))}</span></span>{ICON_ARROW}</a></li>''' for e in lst)
+        out.append(card(f'<h2>{m}</h2><ul class="list big">{rows}</ul>', "month"))
+    body = f"""<div class="stack">
+  {card(f'''<h1 class="display">Every report.</h1><p class="lede">{len(eds)} sourced reads on the Dubai and Abu Dhabi markets, newest first. What was registered or announced, what it means, and the numbers behind it.</p>
+  <div class="tabs" role="group" aria-label="Filter by city"><button class="tab" type="button" data-city-tab="all" aria-pressed="true">All</button><button class="tab" type="button" data-city-tab="dubai" aria-pressed="false">Dubai</button><button class="tab" type="button" data-city-tab="abudhabi" aria-pressed="false">Abu Dhabi</button></div>''', 'hero')}
+  {''.join(out)}
+</div>"""
+    return page("All reports · The Market Desk by Nick", "Every Dubai and Abu Dhabi market report, newest first.", body, "editions", "/editions/")
 
 
 def build_launches_index(launches):
     secs = []
-    for key in ("dubai", "abudhabi"):
+    for key in CITY:
         lst = launches.get(key, [])
-        if not lst:
-            continue
-        c = CITY[key]
-        secs.append(f"""<section class="platform city-new" style="border-top:0;padding-top:12px">
-  <div class="wrap">
-    <div class="p-head"><h2><i style="background:var(--new)"></i>{c['name']} <span class="ar" lang="ar" style="font-size:max(.45em,16px);color:var(--ink-3)">{c['ar']}</span></h2><p>{len(lst)} on this stretch of the line.</p></div>
-    {launch_line([(x, key) for x in lst])}
-  </div>
-</section>""")
-    body = f"""<section class="page-head city-new">
-  <div class="wrap">
-    <h1>The line still being built.</h1>
-    <p>New and upcoming launches in Dubai and Abu Dhabi that are worth knowing about. Pricing is often on request before launch; ask and I will send what the developer has released. Updated {esc(launches.get('updated', ''))}.</p>
-  </div>
-</section>
-{''.join(secs)}"""
+        if lst:
+            secs.append(card(f'<h2>{CITY[key]["name"]}</h2><div class="lgrid">{"".join(launch_tile(x, key) for x in lst)}</div>', "launches"))
+    body = f"""<div class="stack">
+  {card(f'<h1 class="display">Upcoming launches.</h1><p class="lede">New and upcoming projects in Dubai and Abu Dhabi worth knowing about. Pricing is often on request before launch; ask and I will send what the developer has released. Updated {esc(launches.get("updated", ""))}.</p>', 'hero')}
+  {''.join(secs)}
+</div>"""
     return page("Upcoming launches · The Market Desk by Nick", "New and upcoming property launches in Dubai and Abu Dhabi.", body, "launches", "/launches/")
 
 
@@ -459,48 +390,35 @@ def build_launch(x, city):
     c = CITY[city]
     m = x.get("map") or {}
     ll = f"{m.get('lat')},{m.get('lng')}" if m.get("lat") else ""
-    mapbox = ""
+    mapcard = ""
     if ll:
         q = "q" if m.get("pin") else "ll"
-        mapbox = f"""<section style="margin-top:36px"><h2 style="font-size:clamp(1.8rem,3vw,2.5rem);margin-bottom:14px">Where it sits</h2>
-<div class="mapbox"><iframe title="Map of {esc(x['name'])}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?{q}={ll}&amp;z={m.get('z', 13)}&amp;t=k&amp;hl=en&amp;output=embed"></iframe></div>
-<p style="margin-top:10px;font-size:14px;color:var(--ink-3)">{'Approximate area.' if x.get('acc') == 'area' else ('Location to be confirmed.' if x.get('acc') == 'tbc' else 'Plot position from published material.')} <a href="https://www.google.com/maps/search/?api=1&amp;query={ll}">Open in Google Maps</a></p></section>"""
-    img = f'<div class="ph"><img src="/assets/{esc(x["img"])}" alt="{esc(x["name"])}, {esc(x["tag"])}" width="1200" height="825"></div>' if x.get("img") else ""
+        note = {"area": "Approximate area.", "tbc": "Location to be confirmed."}.get(x.get("acc"), "Plot position from published material.")
+        mapcard = card(f"""<h2>Where it sits</h2><div class="mapbox"><iframe title="Map of {esc(x['name'])}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?{q}={ll}&amp;z={m.get('z', 13)}&amp;t=k&amp;hl=en&amp;output=embed"></iframe></div>
+<p class="cap">{note} <a href="https://www.google.com/maps/search/?api=1&amp;query={ll}">Open in Google Maps</a></p>""")
+    img = f'<img src="/assets/{esc(x["img"])}" alt="{esc(x["name"])}, {esc(x["tag"])}" width="1200" height="800">' if x.get("img") else ""
+    s = x["status"]
+    now = " now" if s.lower().startswith(("now", "just")) else ""
     hidden = f'<input type="hidden" name="project" value="{esc(x["name"])}">'
-    body = f"""<div class="wrap launch-hero city-new">
-  {img}
-  <div>
-    <div class="meta" style="display:flex;gap:8px;flex-wrap:wrap"><span class="chip status{' now' if x['status'].lower().startswith(('now', 'just')) else ''}">{esc(x['status'])}</span><span class="chip">{c['name']} <span class="ar" lang="ar">{c['ar']}</span></span></div>
-    <h1>{esc(x['name'])}</h1>
-    <p style="font-size:19px;color:var(--ink-2)">{esc(x['note'])}</p>
-    <ul class="specs">
-      <li><span>Developer</span><b>{esc(x['dev'])}</b></li>
-      <li><span>Location</span><b>{esc(x['loc'])}</b></li>
-      <li><span>Type</span><b>{esc(x['type'])}</b></li>
-      <li><span>Price</span><b>{esc(x['price'])}</b></li>
-    </ul>
-    <p style="display:flex;flex-wrap:wrap;gap:12px;margin-top:22px"><a class="btn" href="#report">Get the details {ICON_ARROW}</a><a class="btn ghost" href="{wa_link('Hi Nick, could you send me what you have on ' + x['name'] + '?')}">{ICON_WA}<span>Ask on WhatsApp</span></a></p>
-  </div>
-</div>
-<div class="wrap launch-body city-new">
-  <div>
-    <div class="notice"><b>Before you commit</b><br>I check every launch against the developer's delivery record, the payment plan and what similar units resell for. Ask and I will send you my read on this one, not just the brochure.</div>
-    {mapbox}
-    <p style="margin-top:36px"><a class="more" href="/launches/">All launches {ICON_ARROW}</a></p>
-  </div>
-  {ticket(f"Launch details: {x['name']}", None, form="launch-interest", heading="Get the details", sub="Floor plans, pricing and payment plan as soon as they are released.", button="Send me the details", extra_hidden=hidden)}
+    body = f"""<div class="stack">
+  <a class="back reveal" href="/launches/">{ICON_LEFT}<span>All launches</span></a>
+  {card(f'''<div class="lhero-ph">{img}</div><div class="lhero-body"><div class="chips"><span class="chip status{now}">{esc(s)}</span><span class="chip">{c['name']}</span></div>
+  <h1 class="display">{esc(x['name'])}</h1><p class="lede">{esc(x['note'])}</p></div>''', 'lhero')}
+  {card(f'''<h2>The essentials</h2><dl class="specs"><div><dt>Developer</dt><dd>{esc(x['dev'])}</dd></div><div><dt>Location</dt><dd>{esc(x['loc'])}</dd></div><div><dt>Type</dt><dd>{esc(x['type'])}</dd></div><div><dt>Price</dt><dd>{esc(x['price'])}</dd></div></dl>
+  <p class="note">I check every launch against the developer's delivery record, the payment plan and what similar units resell for. Ask and I will send you my read on this one, not just the brochure.</p>''')}
+  {mapcard}
+  {gate_card(f"Launch details: {x['name']}", None, form="launch-interest", heading="Get the details first.", sub="Floor plans, pricing and the payment plan as soon as they are released, plus my honest read on the project.", button="Send me the details", extra_hidden=hidden)}
 </div>"""
     return page(f"{x['name']} by {x['dev']} · Upcoming launch · The Market Desk by Nick",
                 f"{x['name']} by {x['dev']}, {x['loc']}. {x['note']}", body, "launches", f"/launches/{slug(x['name'])}/")
 
 
 def build_thanks():
-    body = """<section class="page-head"><div class="wrap"><h1>Thank you. You are on the list.</h1>
-<p>Nick will be in touch, usually the same day. In the meantime, <a href="/editions/">ride the line through every edition</a>.</p></div></section>"""
+    body = f"""<div class="stack">{card('<h1 class="display">Thank you.</h1><p class="lede">Nick will be in touch, usually the same day. In the meantime, <a href="/editions/">read the latest reports</a>.</p>', 'hero')}</div>"""
     return page("Thank you · The Market Desk by Nick", "Thanks for getting in touch.", body, "", "/thanks/")
 
 
-FAVICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#14171A"/><rect x="8" y="28" width="48" height="8" rx="4" fill="#E0312B"/><circle cx="32" cy="32" r="10" fill="#fff" stroke="#E0312B" stroke-width="5"/></svg>'
+FAVICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2D5BD8"/><stop offset="1" stop-color="#060B18"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#g)"/><text x="32" y="44" text-anchor="middle" font-family="Georgia,serif" font-size="34" fill="#fff">M</text></svg>'
 
 
 def write(rel, text):

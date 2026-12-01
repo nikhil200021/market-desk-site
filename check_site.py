@@ -24,7 +24,7 @@ def main(site, eds_path):
 
     home = need("index.html", "home page")
     for p in ("editions/index.html", "launches/index.html", "thanks/index.html", "sitemap.xml", "_redirects",
-              "assets/site.css", "assets/site.js", "assets/fonts/barlow-condensed-700-latin.woff2"):
+              "assets/site.css", "assets/site.js", "assets/fonts/cormorant-garamond-latin.woff2", "assets/fonts/inter-latin.woff2"):
         need(p, "file")
 
     newest = max(eds, key=lambda e: e["date"]) if eds else None
