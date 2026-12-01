@@ -45,7 +45,7 @@ Nick spent four years inside developers (Sobha, Binghatti, BnW) before moving to
 
 ## Evidence on Hand
 
-- AED 347M+ capital consulted; 10+ nationalities; 4 years in Dubai real estate; worked inside Sobha, Binghatti and BnW (from the live site's About section).
+- AED 353.5M+ capital consulted (347M + 6.5M added 1 Dec 2026); 10+ nationalities; 4 years in Dubai real estate; worked inside Sobha, Binghatti and BnW (from the live site's About section).
 - 64 sourced editions with charts and PDFs; 11 launch images.
 - No client testimonials, press mentions or logos are available. Do not invent any.
 
