@@ -20,7 +20,7 @@ The Market Desk by Nick turns what is actually registered and announced in the D
 
 ## Positioning
 
-Nick spent four years inside developers (including Sobha and Binghatti) before moving to advisory at Ownerss. He reads the market from the developer's side: how launches are priced, how payment plans are built, what happens between launch and handover. The desk publishes dated, sourced editions near daily for two cities, which a generic agency site or listing portal does not do.
+Nick spent four years inside developers (Sobha, Binghatti, BnW) before moving to advisory at Ownerss. He reads the market from the developer's side: how launches are priced, how payment plans are built, what happens between launch and handover. The desk publishes dated, sourced editions near daily for two cities, which a generic agency site or listing portal does not do.
 
 ## Operating Context
 
@@ -45,7 +45,7 @@ Nick spent four years inside developers (including Sobha and Binghatti) before m
 
 ## Evidence on Hand
 
-- AED 347M+ capital consulted; 10+ nationalities; 4 years in Dubai real estate; worked inside developers including Sobha and Binghatti (from the live site's About section).
+- AED 347M+ capital consulted; 10+ nationalities; 4 years in Dubai real estate; worked inside Sobha, Binghatti and BnW (from the live site's About section).
 - 64 sourced editions with charts and PDFs; 11 launch images.
 - No client testimonials, press mentions or logos are available. Do not invent any.
 

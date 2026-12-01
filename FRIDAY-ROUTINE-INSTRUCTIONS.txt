@@ -22,4 +22,4 @@ STEPS
 11. If no new editions exist, still rebuild and publish (steps 5 to 8) whenever the design has changed since the last publish: compare the site.css?v= value on the live home page with the one in /tmp/mds/site/index.html. If they match, publish nothing, send one line saying so, and still re-arm.
 12. Re-arm: mcp__claude-code-remote__send_later for 16:30 UTC next Friday with this exact message, name "Weekly Market Desk website update", initiation human_schedule.
 
-Never edit the design files (build.py, src/static/) in this pipeline; Nick changes the design through the GitHub repo. Nothing on the site mentions BnW or Claude. Netlify form handling is enabled on the site (forms "report-request" and "launch-interest"); do not disable it.
+Never edit the design files (build.py, src/static/) in this pipeline; Nick changes the design through the GitHub repo. Nothing on the site mentions Claude. The About section's mention of BnW is intended; keep it. Netlify form handling is enabled on the site (forms "report-request" and "launch-interest"); do not disable it.
