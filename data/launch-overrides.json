@@ -1,0 +1,17 @@
+{
+ "updated": "1 December 2026",
+ "launches": {
+  "Palm Springs": {"status": "Phase 1 sold out", "price": "Phase 1 from AED 3.8M", "note": "Nakheel sold all 977 homes in phase one for AED 5.5bn. Further phases are planned; dates and prices are not released yet.",
+                   "source": "The National, 22 Nov 2026", "url": "https://www.thenationalnews.com/business/property/2026/11/22/dubais-nakheel-raises-dh55bn-after-selling-out-first-phase-of-new-palm-springs-project/"},
+  "Siora": {"status": "Now selling", "type": "SHIONE: 603 homes, 1 to 3 bed apartments and 3 to 4 bed duplexes", "note": "Beyond's current launch inside Siora is SHIONE, an AED 3bn twin-building community with handover in Q4 2030.",
+            "source": "Khaleej Times, 17 Nov 2026", "url": "https://www.khaleejtimes.com/business/property/beyond-developments-launches-shione-an-dh3-billion-twin-building-residential-community-at-siora-on-dubai-islands"},
+  "Collecta, The World Islands": {"status": "Launched as Maserati Island", "price": "On request", "note": "Unveiled on 9 November 2026 as Maserati Island, a Maserati-branded community: 840 residences plus floating and tree villas. First release of 232 homes, handover from 2030.",
+            "source": "Gulf News, Nov 2026", "url": "https://gulfnews.com/business/property/maserati-and-samana-collecta-unveil-maserati-island-the-first-maserati-residential-living-destination-1.500741384"},
+  "Christian A. Rockefeller Business Tower": {"status": "Phase 1 sold over AED 1bn", "type": "Grade A offices", "note": "The first release passed AED 1bn in sales within days of the October launch. Phase two sales are set for January 2027.",
+            "source": "Arabian Business, Nov 2026", "url": "https://www.arabianbusiness.com/real-estate/rockefeller-dubai-tower-sales"},
+  "Emaar's next master community": {"dev": "Emaar", "note": "Emaar announced an AED 200bn city for about 150,000 residents on 11 June 2026. No name, launch date or pricing yet.",
+            "source": "The National, 11 Jun 2026", "url": "https://www.thenationalnews.com/business/property/2026/06/11/emaar-to-launch-dh200bn-megaproject-in-dubai-set-to-house-150000-people/"},
+  "Manchester City Yas Residences": {"status": "Phase 2: 92% sold in 48 hours", "price": "On request", "note": "Ohana reported that 92% of the 619 phase two homes sold within 48 hours of the 19 October launch, including all townhouses and duplexes.",
+            "source": "Ohana Development, 28 Oct 2026", "url": "https://www.ohana.ae/news/"}
+ }
+}

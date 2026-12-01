@@ -679,3 +679,13 @@ html,body{overflow-x:clip}
 .calc-table dd.flash,.sched b.flash{animation:flash .9s var(--ease)}
 @media (prefers-reduced-motion:reduce){.js .sec .tile{opacity:1;transform:none;transition:none}.flash{animation:none}}
 .still.js .sec .tile{opacity:1!important;transform:none!important}
+.mort{margin-top:18px;max-width:none}
+.mort-out .warn dt,.mort-out .warn dd{color:#FFB4B4}
+.mort-out .note dt{color:var(--text-3);font-size:14px}
+.calc-table dl div dt{max-width:70%}
+.calc-sources{padding:clamp(22px,3vw,34px)}
+.calc-sources h3{font:500 22px/1.1 var(--serif);margin-bottom:12px}
+.calc-sources ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.calc-sources li{font-size:14px;line-height:1.55;color:var(--text-2)}
+.calc-sources b{color:var(--text);font-weight:600}
+.calc-sources a{color:var(--ice)}

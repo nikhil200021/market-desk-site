@@ -166,6 +166,9 @@
   var RATES = { USD: 1, GBP: 0.76596, INR: 92.5, EUR: 0.91684 }, ratesNote = 'Rates of 1 December 2026';
   var SYM = { AED: 'AED ', USD: '$', GBP: '£', INR: '₹', EUR: '€' };
   var mode = 'dxb-off';
+  var R = {}; try { R = JSON.parse(document.getElementById('rates-data').textContent); } catch(e){}
+  function pmt(P, annual, n){ var r = annual / 1200; if (n <= 0) return 0; return r === 0 ? P / n : P * r / (1 - Math.pow(1 + r, -n)); }
+  window.__mdPmt = pmt;
   var q = new URLSearchParams(location.search);
   if (q.get('price')) f.price.value = q.get('price');
   if (q.get('e')) mode = q.get('e');
@@ -187,6 +190,7 @@
     mode = m;
     root.querySelectorAll('[data-set]').forEach(function(b){ b.setAttribute('aria-pressed', String(b.getAttribute('data-set') === m)); });
     f.fee.value = m === 'auh' ? 2 : 4;
+    if (typeof pickCat === 'function') pickCat();
     var ready = m === 'dxb-ready';
     ['booking','during','months','handover','post','postMonths'].forEach(function(n){ f[n].closest('.field').hidden = ready; });
     calc();
@@ -203,10 +207,12 @@
     } else if (mode !== 'auh') {
       fees.push(['Oqood admin fees', null]);
     }
+    var loan = 0, bank = R.bank || {};
     if (f.mortgage.checked) {
-      var loan = price * v('ltv') / 100;
-      fees.push(['Mortgage registration (0.25% + AED 290)', loan * 0.0025 + 290]);
-      fees.push(['Bank valuation (typical)', 3000]);
+      loan = price * v('ltv') / 100;
+      fees.push(['Mortgage registration (0.25% of the loan + AED 290, typical)', loan * 0.0025 + 290]);
+      fees.push(['Loan processing (up to ' + (bank.processing_pct || 1) + '% + VAT, ' + (bank.name || 'bank') + ')', loan * (bank.processing_pct || 1) / 100 * (1 + (bank.processing_vat || 5) / 100)]);
+      fees.push(['Valuation (' + (bank.name || 'bank') + ', incl. VAT)', bank.valuation || 3150]);
     }
     var feeTotal = fees.reduce(function(s, x){ return s + (x[1] || 0); }, 0);
     out('fees').innerHTML = fees.map(function(x){ return '<div><dt>' + x[0] + '</dt><dd>' + (x[1] === null ? 'Small, confirm' : money(x[1])) + '</dd></div>'; }).join('') +
@@ -214,8 +220,11 @@
 
     var rows = [], now = new Date(), before;
     if (ready) {
-      rows.push([fmtDate(now), 'Full price at transfer', price]);
-      before = price + feeTotal;
+      if (loan > 0) {
+        rows.push([fmtDate(now), 'Your part of the price at transfer', price - loan]);
+        rows.push([fmtDate(now), 'Paid by the bank (mortgage)', loan]);
+      } else rows.push([fmtDate(now), 'Full price at transfer', price]);
+      before = price - loan + feeTotal;
     } else {
       var bk = v('booking'), du = v('during'), mo = Math.max(1, Math.round(v('months'))), ho = v('handover'), po = v('post'), pm = Math.max(1, Math.round(v('postMonths')));
       var sum = bk + du + ho + po;
@@ -239,14 +248,39 @@
     put('before', money(before));
     put('gross', price ? (rent / price * 100).toFixed(1) + '%' : '–');
     put('net', price ? ((rent - svc) / price * 100).toFixed(1) + '%' : '–');
+    var mo = root.querySelector('.mort-out');
+    if (mo) mo.hidden = !f.mortgage.checked;
+    if (f.mortgage.checked) {
+      var cap = parseFloat(f.cat.value) || 100, years = Math.min(25, Math.max(1, v('years'))), n = Math.round(years * 12);
+      var k = Math.min(n, Math.round(v('fixedYears') * 12)), eib = (R.eibor && R.eibor.m1) || 0, rev = eib + v('margin');
+      var emi1 = pmt(loan, v('fixed'), n), r1 = v('fixed') / 1200;
+      var bal = r1 === 0 ? loan - emi1 * k : loan * Math.pow(1 + r1, k) - emi1 * (Math.pow(1 + r1, k) - 1) / r1;
+      var emi2 = k < n ? pmt(bal, rev, n - k) : 0, emi3 = k < n ? pmt(bal, rev + (R.stress_pp || 3), n - k) : 0;
+      var interest = emi1 * k + emi2 * (n - k) - loan;
+      emi1 = Math.ceil(emi1); emi2 = Math.ceil(emi2); emi3 = Math.ceil(emi3);
+      var mrows = [
+        ['Loan', money(loan) + ' (' + v('ltv') + '% of price)'],
+        ['Monthly payment, first ' + (k / 12) + ' years at ' + v('fixed') + '%', money(emi1)],
+        ['Monthly payment after that, at 1-month EIBOR ' + eib.toFixed(2) + '% + ' + v('margin') + '%', k < n ? money(emi2) : 'Not applicable'],
+        ['If rates rise ' + (R.stress_pp || 3) + ' points after the fixed period (Central Bank stress test)', k < n ? money(emi3) : 'Not applicable'],
+        ['Total interest over ' + years + ' years, if EIBOR stays where it is', money(interest)],
+        ['Monthly income the bank will look for (payment under 50% of income at the stressed rate)', 'At least ' + money(Math.max(emi1, emi3) * 2)]
+      ];
+      var warn = v('ltv') > cap ? '<div class="warn"><dt>Above the Central Bank limit</dt><dd>' + cap + '% maximum for this case</dd></div>' : '';
+      if (mode !== 'dxb-ready') warn += '<div class="note"><dt>Off-plan: the bank only lends up to 50% and pays after your own instalments, usually from handover.</dt><dd></dd></div>';
+      out('mort').innerHTML = warn + mrows.map(function(x){ return '<div><dt>' + x[0] + '</dt><dd>' + x[1] + '</dd></div>'; }).join('');
+    }
     out('fx').textContent = (f.ccy.value === 'AED' ? '' : ratesNote + '. AED is pegged at 3.6725 to the US dollar. ') + 'Typical fees from published schedules; I confirm exact figures for your unit. Not financial advice.';
 
     var bd = document.querySelector('input[name="breakdown"]');
-    if (bd) bd.value = [mode, 'price AED ' + price, 'fees AED ' + Math.round(feeTotal), 'before keys AED ' + Math.round(before), 'rent AED ' + rent, f.mortgage.checked ? 'mortgage ' + v('ltv') + '%' : 'no mortgage'].join(' | ');
+    if (bd) bd.value = [mode, 'price AED ' + price, 'fees AED ' + Math.round(feeTotal), 'before keys AED ' + Math.round(before), 'rent AED ' + rent, f.mortgage.checked ? 'mortgage ' + v('ltv') + '% over ' + v('years') + 'y at ' + v('fixed') + '% fixed ' + v('fixedYears') + 'y then EIBOR+' + v('margin') + '%' : 'no mortgage'].join(' | ');
   }
 
   root.querySelectorAll('[data-set]').forEach(function(b){ b.addEventListener('click', function(){ setMode(b.getAttribute('data-set')); }); });
   f.addEventListener('input', calc);
   f.mortgage.addEventListener('change', function(){ root.querySelector('.mort').hidden = !f.mortgage.checked; calc(); });
+  f.cat.addEventListener('change', function(){ f.ltv.value = f.cat.value; calc(); });
+  function pickCat(){ if (!f.cat) return; var want = mode === 'dxb-ready' ? (v('price') > 5000000 ? '70' : '80') : '50'; f.cat.value = want; f.ltv.value = want; }
+  if (q.get('m') === '1') { f.mortgage.checked = true; root.querySelector('.mort').hidden = false; }
   setMode(mode);
 })();

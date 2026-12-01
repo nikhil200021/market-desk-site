@@ -79,6 +79,7 @@ def read_minutes(e):
     return max(2, round(words / 180) + 2)
 
 
+RATES = json.loads((ROOT / "data" / "rates.json").read_text(encoding="utf-8")) if (ROOT / "data" / "rates.json").exists() else {}
 PLACES = json.loads((ROOT / "data" / "places.json").read_text(encoding="utf-8")) if (ROOT / "data" / "places.json").exists() else []
 SAT_CREDIT = "Satellite: Sentinel-2 cloudless 2016 by EOX IT Services GmbH (s2maps.eu), CC BY 4.0, contains modified Copernicus Sentinel data 2016 & 2017"
 
@@ -473,11 +474,12 @@ def build_launch(x, city):
     now = " now" if s.lower().startswith(("now", "just")) else ""
     essentials = sec('<h2>The essentials</h2>' + calc_link + '<p class="sub">I check every launch against the developer\'s delivery record, the payment plan and what similar units resell for. Ask and I will send you my read on this one, not just the brochure.</p>',
                      f'''<dl class="specs"><div class="tile tilt"><dt>Developer</dt><dd>{esc(x['dev'])}</dd></div><div class="tile tilt"><dt>Location</dt><dd>{esc(x['loc'])}</dd></div><div class="tile tilt"><dt>Type</dt><dd>{esc(x['type'])}</dd></div><div class="tile tilt"><dt>Price</dt><dd>{esc(x['price'])}</dd></div></dl>''')
+    src_line = (f'<p class="cap">Source: <a href="{esc(x["_src"][1])}">{esc(x["_src"][0])}</a></p>' if x.get('_src') else '')
     hidden = f'<input type="hidden" name="project" value="{esc(x["name"])}">'
     body = f"""<div class="stack">
   <a class="back reveal" href="/launches/">{ICON_LEFT}<span>All launches</span></a>
   {card(f'''<div class="lhero-ph">{img}</div><div class="lhero-body"><div class="chips"><span class="chip status{now}">{esc(s)}</span><span class="chip">{c['name']}</span></div>
-  <h1 class="display">{esc(x['name'])}</h1><p class="lede">{esc(x['note'])}</p></div>''', 'lhero')}
+  <h1 class="display">{esc(x['name'])}</h1><p class="lede">{esc(x['note'])}</p>{src_line}</div>''', 'lhero')}
   {essentials}
   {mapcard}
   {gate_card(f"Launch details: {x['name']}", None, form="launch-interest", heading="Get the details first.", sub="Floor plans, pricing and the payment plan as soon as they are released, plus my honest read on the project.", button="Send me the details", extra_hidden=hidden, perks=("Floor plans and payment plan when released", "My read on the developer's delivery record", "No spam, reply STOP any time"))}
@@ -492,7 +494,7 @@ def build_calculator():
         sm = f"<small>{hint}</small>" if hint else ""
         return (f'<label class="field"><span>{label}</span><div class="unit"><input type="number" inputmode="decimal" name="{name}" value="{value}" step="{step}" min="0">'
                 f'{em}</div>{sm}</label>')
-    hero = card('<h1 class="display">What it really costs.</h1><p class="lede">Put in the price and the payment plan. See every fee, each instalment by date, the yield, and all of it in your own currency. Fees are typical figures from the published schedules; I confirm the exact numbers for your unit before you commit.</p>', 'hero')
+    hero = card('<h1 class="display">What it really costs.</h1><p class="lede">Put in the price and the payment plan. See every fee, each instalment by date, the yield, and all of it in your own currency. Fees, loan limits and bank rates come from the published sources listed below, dated; I confirm the exact numbers for your unit before you commit.</p>', 'hero')
     fields = "".join([
         num("price", "Price", 2500000, "1000", "AED"),
         num("size", "Size", 1200, "1", "sq ft"),
@@ -507,17 +509,32 @@ def build_calculator():
         num("fee", "Registration fee", 4, "0.1", "%", "Dubai 4%, sometimes waived by the developer. Abu Dhabi 2%"),
         '<label class="field"><span>Show in</span><select name="ccy"><option>AED</option><option>GBP</option><option>USD</option><option>INR</option><option>EUR</option></select></label>',
     ])
-    ltv = num("ltv", "Loan", 50, "1", "% of price")
+    ltv = num("ltv", "Loan", 80, "1", "% of price")
+    lt = RATES.get("ltv", {})
+    cats = "".join(f'<option value="{o["max"]}">{esc(o["label"])} (up to {o["max"]}%)</option>' for o in lt.get("options", []))
+    bk = RATES.get("bank", {})
+    bank_fixed, bank_fyears, bank_margin = bk.get("fixed_rate", 4), bk.get("fixed_years", 3), bk.get("margin", 2)
     gate = gate_card("Cost breakdown", None, form="calculator-request", heading="Get this breakdown checked.",
                      sub="I will check every figure against the developer's sheet and the current fee schedule, and send it back with real rents for the building.",
                      button="Send me the checked breakdown", extra_hidden='<input type="hidden" name="breakdown" value="">', anchor="report",
                      perks=("Fees confirmed for your exact unit", "Real rents and resale prices nearby", "No spam, reply STOP any time"))
-    body = f"""<div class="stack calc-page">
+    src = []
+    if RATES:
+        e, l = RATES["eibor"], RATES["ltv"]
+        src.append(f'<li><b>EIBOR</b> 1-month {e["m1"]:.4f}%, 3-month {e["m3"]:.4f}%. <a href="{e["url"]}">{esc(e["source"])}</a></li>')
+        src.append(f'<li><b>Loan limits and 25-year maximum term</b>. <a href="{l["url"]}">{esc(l["source"])}</a></li>')
+        src.append(f'<li><b>Mortgage rate, margin and bank fees</b>: from {bk["fixed_rate"]}% fixed for {bk["fixed_years"]} years, then 1-month EIBOR + {bk["margin"]}%; processing up to {bk["processing_pct"]}% + VAT; valuation AED {bk["valuation"]:,} incl. VAT; early settlement {esc(bk["early_settlement"])}. <a href="{bk["url"]}">{esc(bk["source"])}</a>. Rates differ by bank and by borrower; change them above.</li>')
+    src.append('<li><b>Registration and transfer fees</b>: Dubai 4% (DLD), Abu Dhabi 2%; title deed, trustee and mortgage registration are typical published figures. I confirm exact amounts for your unit.</li>')
+    src.append('<li><b>Exchange rates</b>: live from the European Central Bank via Frankfurter; the dirham is pegged at 3.6725 to the US dollar.</li>')
+    sources = "".join(src)
+    rates_json = json.dumps(RATES).replace("</", "<\\/")
+    body = f"""<script id="rates-data" type="application/json">{rates_json}</script>
+<div class="stack calc-page">
   {hero}
   <section class="card reveal sec calc" id="calc" data-calc>
     <div class="sh">
       <h2>Your numbers</h2>
-      <p class="sub">Change anything. The breakdown updates as you type.</p>
+      <p class="sub">The starting numbers are an example. Put in your unit\'s price, plan and rent; the breakdown updates as you type.</p>
       <div class="tabs" role="group" aria-label="Emirate and stage">
         <button class="tab" type="button" data-set="dxb-off" aria-pressed="true">Dubai off-plan</button>
         <button class="tab" type="button" data-set="dxb-ready" aria-pressed="false">Dubai ready</button>
@@ -527,8 +544,17 @@ def build_calculator():
     <div class="sb">
       <form class="tile calc-form" onsubmit="return false">
         <div class="calc-grid">{fields}</div>
-        <label class="consent calc-toggle"><input type="checkbox" name="mortgage"><span>I will use a mortgage (adds registration of 0.25% of the loan plus about AED 290)</span></label>
-        <div class="mort" hidden>{ltv}</div>
+        <label class="consent calc-toggle"><input type="checkbox" name="mortgage"><span>I will use a mortgage</span></label>
+        <div class="mort" hidden>
+          <div class="calc-grid">
+            <label class="field"><span>Buyer and property</span><select name="cat">{cats}</select><small>Central Bank loan limit for this case</small></label>
+            {ltv}
+            {num("years", "Loan term", 25, "1", "years", "Central Bank maximum: 25 years")}
+            {num("fixed", "Introductory fixed rate", bank_fixed, "0.01", "% a year")}
+            {num("fixedYears", "Fixed for", bank_fyears, "1", "years")}
+            {num("margin", "Then EIBOR plus", bank_margin, "0.01", "%", "Margin over 1-month EIBOR")}
+          </div>
+        </div>
       </form>
       <div class="calc-out" aria-live="polite">
         <div class="kpis">
@@ -538,8 +564,10 @@ def build_calculator():
           <div class="kpi tile float tilt"><span class="kl">Net yield</span><span class="kv"><b data-out="net">–</b></span><span class="kn">After service charge</span></div>
         </div>
         <div class="tile tilt calc-table"><h3>Fees</h3><dl data-out="fees"></dl></div>
+        <div class="tile tilt calc-table mort-out" hidden><h3>Your mortgage</h3><dl data-out="mort"></dl></div>
         <div class="tile tilt calc-table"><h3>Payment schedule</h3><ol class="sched" data-out="sched"></ol></div>
         <p class="cap" data-out="fx"></p>
+        <div class="tile calc-sources"><h3>Where these figures come from</h3><ul>{sources}</ul></div>
       </div>
     </div>
   </section>
@@ -592,6 +620,21 @@ def main():
         eds = json.loads((ROOT / "data" / "editions.json").read_text(encoding="utf-8"))
         launches = json.loads((ROOT / "data" / "launches.json").read_text(encoding="utf-8"))
     eds.sort(key=lambda e: (e["date"], e["city"] == "dubai"), reverse=True)
+    # Dated, sourced corrections to launch details (kept in the design repo, applied on every build).
+    ov_path = ROOT / "data" / "launch-overrides.json"
+    if ov_path.exists():
+        ov = json.loads(ov_path.read_text(encoding="utf-8"))
+        for k in CITY:
+            for x in launches.get(k, []):
+                fix = ov.get("launches", {}).get(x["name"])
+                if fix:
+                    for field in ("status", "price", "type", "note", "dev"):
+                        if fix.get(field):
+                            x[field] = fix[field]
+                    if fix.get("source"):
+                        x["_src"] = (fix["source"], fix.get("url", ""))
+        if ov.get("updated"):
+            launches["updated"] = ov["updated"]
 
     if OUT.exists():
         shutil.rmtree(OUT)

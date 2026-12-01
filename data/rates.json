@@ -1,0 +1,23 @@
+{
+ "as_of": "1 December 2026",
+ "eibor": {"date": "1 December 2026", "m1": 4.26881, "m3": 4.43819, "m6": 4.70531, "y1": 4.71658,
+           "source": "Central Bank of the UAE, EIBOR fixing of 1 December 2026", "url": "https://www.centralbank.ae/en/forex-eibor/eibor-rates/"},
+ "ltv": {"source": "CBUAE Regulations Regarding Mortgage Loans (C 31/2013, consolidated 8 April 2020), Article 3",
+         "url": "https://rulebook.centralbank.ae/en/rulebook/regulations-regarding-mortgage-loans",
+         "max_years": 25, "dbr": 50,
+         "options": [
+           {"id": "exp1", "label": "Expat, first home, AED 5M or less", "max": 80},
+           {"id": "exp1big", "label": "Expat, first home, above AED 5M", "max": 70},
+           {"id": "inv", "label": "Expat, second home or investment", "max": 60},
+           {"id": "uae1", "label": "UAE national, first home, AED 5M or less", "max": 85},
+           {"id": "uae1big", "label": "UAE national, first home, above AED 5M", "max": 75},
+           {"id": "uaeinv", "label": "UAE national, second home or investment", "max": 65},
+           {"id": "offplan", "label": "Off-plan, any buyer", "max": 50}
+         ]},
+ "bank": {"name": "Emirates NBD", "source": "Emirates NBD Home Loan Key Facts Statement (02/2026)",
+          "url": "https://cdn.emiratesnbd.com/enbd/files/pdf/kfs_home_loan_fixed_and_variable_interest_rate.pdf",
+          "fixed_rate": 3.99, "fixed_years": 3, "margin": 1.99, "eibor_tenor": "m1",
+          "processing_pct": 1.0, "processing_vat": 5, "valuation": 3150,
+          "early_settlement": "1.05% of the amount settled or AED 10,500, whichever is lower"},
+ "stress_pp": 3
+}
