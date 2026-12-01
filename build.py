@@ -158,40 +158,52 @@ def card(inner, cls="", attrs=""):
     return f'<section class="card reveal {cls}"{attrs}>{inner}</section>'
 
 
-def hero_card(e):
-    c = CITY[e["city"]]
-    return card(f"""
-  <div class="chips"><span class="chip city {c['cls']}">{c['name']}</span><span class="chip"><time datetime="{e['date']}">{esc(e['datelong'])}</time></span><span class="chip ghost">{read_minutes(e)} min read</span></div>
-  <h1 class="display">{esc(e['title'])}</h1>
-  <p class="strap">{esc(e['badge_d'])}</p>
-  <div class="read">
-    <p>{esc(e['take'])}</p>
-  </div>
-  <div class="byline"><img src="/assets/img/nick.jpg" alt="" width="48" height="48"><div><b>Nick</b><span>Investment Consultant, Ownerss</span></div></div>
-  <a class="cue" href="#numbers">Keep reading {ICON_DOWN}</a>
-  {PULSE}""", "hero")
+def sec(head, body, cls="", attrs=""):
+    """An open band on the background: heading on the left, content on the right."""
+    return card(f'<div class="sh">{head}</div><div class="sb">{body}</div>', f"sec {cls}", attrs)
 
 
-def numbers_card(e):
-    tiles = []
-    for k in e["kpis"]:
-        tiles.append(f"""<div class="kpi" style="--k:{esc(k.get('col', '#8FB4FF'))}">
+def kpi_tile(k, extra=""):
+    return f"""<div class="kpi tile float tilt{extra}" style="--k:{esc(k.get('col', '#8FB4FF'))}">
   <span class="kl">{esc(k['label'])}</span>
   <span class="kv"><b data-count="{esc(k['val'])}">{esc(k['val'])}</b><small>{esc(k['unit'])}</small></span>
   <span class="ks">{esc(k['sub'])}</span>
   <span class="kn">{esc(k['note'])}</span>
-</div>""")
-    return card(f"""<h2>The numbers</h2><div class="kpis">{''.join(tiles)}</div>""", "numbers", ' id="numbers"')
+</div>"""
+
+
+def hero_card(e):
+    c = CITY[e["city"]]
+    k = e["kpis"][0]
+    return card(f"""
+  <div class="chips"><span class="chip city {c['cls']}">{c['name']}</span><span class="chip"><time datetime="{e['date']}">{esc(e['datelong'])}</time></span><span class="chip ghost">{read_minutes(e)} min read</span></div>
+  <h1 class="display">{esc(e['title'])}</h1>
+  <p class="strap">{esc(e['badge_d'])}</p>
+  <div class="hero-cols">
+    <div class="read"><p>{esc(e['take'])}</p>
+      <div class="byline"><img src="/assets/img/nick.jpg" alt="" width="48" height="48"><div><b>Nick</b><span>Investment Consultant, Ownerss</span></div></div>
+    </div>
+    <aside class="hero-aside" aria-label="Headline figure">
+      <div class="tile float tilt glance"><span class="kl">{esc(k['label'])}</span><span class="kv"><b data-count="{esc(k['val'])}">{esc(k['val'])}</b><small>{esc(k['unit'])}</small></span><span class="kn">{esc(k['sub'])}</span></div>
+      <a class="cue" href="#numbers">Keep reading {ICON_DOWN}</a>
+    </aside>
+  </div>
+  {PULSE}""", "hero")
+
+
+def numbers_card(e):
+    tiles = "".join(kpi_tile(k) for k in e["kpis"])
+    return sec('<h2>The numbers</h2><p class="sub">The figures behind today\'s read, as published.</p>',
+               f'<div class="kpis">{tiles}</div>', "numbers", ' id="numbers"')
 
 
 def chart_card(e):
     legend = "".join(f'<li><i style="--c:{esc(col)}"></i>{esc(lbl)}</li>' for col, lbl in e.get("legend", []))
-    return card(f"""<h2>{esc(e['wide_t'])}</h2>
-<p class="sub">{esc(e['wide_d'])}</p>
-<ul class="legend">{legend}</ul>
+    return sec(f'<h2>{esc(e["wide_t"])}</h2><p class="sub">{esc(e["wide_d"])}</p>',
+               f"""<div class="tile chart-tile"><ul class="legend">{legend}</ul>
 <div class="chart-d">{svg_chart(e['wide_svg'])}</div>
 <div class="chart-m">{svg_chart(e.get('wide_mob') or e['wide_svg'])}</div>
-<p class="cap">{esc(e['wide_cap'])}</p>""", "chartcard")
+<p class="cap">{esc(e['wide_cap'])}</p></div>""", "chartcard")
 
 
 def gate_card(label, pdf=None, form="report-request", heading="The full report continues.",
@@ -218,7 +230,7 @@ def gate_card(label, pdf=None, form="report-request", heading="The full report c
     <p>{esc(sub)}</p>
     <ul class="perks">{"".join(f"<li>{esc(p)}</li>" for p in perks)}</ul>
   </div>
-  <form name="{form}" method="POST" action="/thanks/" data-netlify="true" netlify-honeypot="company">
+  <form class="tile form-tile" name="{form}" method="POST" action="/thanks/" data-netlify="true" netlify-honeypot="company">
     <input type="hidden" name="form-name" value="{form}">
     <input type="hidden" name="report" value="{esc(label)}">
     {extra_hidden}
@@ -242,11 +254,11 @@ def gate_card(label, pdf=None, form="report-request", heading="The full report c
 
 
 def locked_zone(e):
-    smalls = "".join(card(f'<h3>{esc(s["t"])}</h3><p class="sub">{esc(s["d"])}</p>{svg_chart(s["svg"])}', "small") for s in e.get("small", []))
-    watch = "".join(f'<li><span class="n" aria-hidden="true"></span><div><b>{esc(a)}</b><span>{esc(b)}</span></div></li>' for i, (a, b) in enumerate(e.get("watch", []), 1))
+    smalls = "".join(f'<figure class="tile small tilt"><h3>{esc(s["t"])}</h3><p class="sub">{esc(s["d"])}</p>{svg_chart(s["svg"])}</figure>' for s in e.get("small", []))
+    watch = "".join(f'<li><span class="n" aria-hidden="true"></span><div><b>{esc(a)}</b><span>{esc(b)}</span></div></li>' for a, b in e.get("watch", []))
     return f"""<div class="locked-zone" data-lock>
-  <div class="smalls">{smalls}</div>
-  {card(f'<h2>What I am watching next</h2><ul class="watch">{watch}</ul>', 'watchcard')}
+  {sec('<h2>The detail</h2><p class="sub">Four more charts from this report.</p>', f'<div class="smalls">{smalls}</div>', 'detail')}
+  {sec('<h2>What I am watching next</h2>', f'<ul class="watch">{watch}</ul>', 'watchcard')}
   <a class="unlock-pill" href="#report">{ICON_LOCK}<span>Get the full report to open this section</span></a>
 </div>"""
 
@@ -268,7 +280,7 @@ def neighbours_card(prev_e, next_e, city):
         if not x:
             return '<span class="np-empty"></span>'
         inner = f'<small>{word}</small><b>{esc(x["title"])}</b><span>{short_date(x["date"])}</span>'
-        return f'<a class="np {cls}" href="{ed_url(x)}">{ICON_LEFT if icon_left else ""}<span class="np-t">{inner}</span>{"" if icon_left else ICON_ARROW}</a>'
+        return f'<a class="np tile {cls}" href="{ed_url(x)}">{ICON_LEFT if icon_left else ""}<span class="np-t">{inner}</span>{"" if icon_left else ICON_ARROW}</a>'
     return card(f'<nav class="neighbours" aria-label="{CITY[city]["name"]} reports">{link(prev_e, "pv", "Previous report", True)}{link(next_e, "nx", "Next report", False)}</nav>', "plain")
 
 
@@ -277,7 +289,7 @@ def launch_tile(x, city):
     now = " now" if s.lower().startswith(("now", "just")) else ""
     img = f'<img src="/assets/{esc(x["img"])}" alt="" loading="lazy" width="640" height="440">' if x.get("img") else ""
     price = x["price"] if len(x["price"]) < 30 else "Pricing on request"
-    return f"""<a class="ltile" href="/launches/{slug(x['name'])}/">
+    return f"""<a class="ltile tile tilt" href="/launches/{slug(x['name'])}/">
   <span class="lph">{img}</span>
   <span class="lbody"><span class="chips"><span class="chip status{now}">{esc(s)}</span><span class="chip">{CITY[city]['name']}</span></span>
   <b class="lname">{esc(x['name'])}</b><span class="ldev">{esc(x['dev'])} · {esc(x['tag'])}</span><span class="lprice">{esc(price)}</span></span>
@@ -309,33 +321,30 @@ def build_home(eds, launches):
     if other:
         oc = CITY[other_city]
         k = other["kpis"][0]
-        other_html = card(f"""<div class="split">
-  <div><div class="chips"><span class="chip city {oc['cls']}">{oc['name']}</span><span class="chip">{esc(other['datelong'])}</span></div>
+        other_html = sec(f"""<div class="chips"><span class="chip city {oc['cls']}">{oc['name']}</span><span class="chip">{esc(other['datelong'])}</span></div>
   <h2 class="display-2"><a href="{ed_url(other)}">{esc(other['title'])}</a></h2>
   <p class="sub">{esc(first_sentence(other['take']))}</p>
-  <a class="link" href="{ed_url(other)}">Read the {oc['name']} report {ICON_ARROW}</a></div>
-  <div class="bigstat"><span class="kl">{esc(k['label'])}</span><b data-count="{esc(k['val'])}">{esc(k['val'])}</b><small>{esc(k['unit'])}</small><span class="ks">{esc(k['sub'])}</span></div>
-</div>""", f"teaser {oc['cls']}")
+  <a class="link" href="{ed_url(other)}">Read the {oc['name']} report {ICON_ARROW}</a>""",
+            f"""<div class="kpis">{''.join(kpi_tile(x) for x in other['kpis'][:2])}</div>""", f"teaser {oc['cls']}")
 
     all_l = [(x, "dubai") for x in launches.get("dubai", [])] + [(x, "abudhabi") for x in launches.get("abudhabi", [])]
     tiles = "".join(launch_tile(x, k) for x, k in all_l)
-    launches_html = card(f"""<div class="row-head"><h2>Upcoming launches</h2><a class="link" href="/launches/">All {len(all_l)} {ICON_ARROW}</a></div>
-<p class="sub">New projects worth knowing about in Dubai and Abu Dhabi. Updated {esc(launches.get('updated', ''))}.</p>
-<div class="rail" role="region" tabindex="0" aria-label="Upcoming launches">{tiles}</div>""", "launches")
+    launches_html = sec(f"""<h2>Upcoming launches</h2><p class="sub">New projects worth knowing about in Dubai and Abu Dhabi. Updated {esc(launches.get('updated', ''))}.</p><a class="link" href="/launches/">All {len(all_l)} launches {ICON_ARROW}</a>""",
+        f"""<div class="rail" role="region" tabindex="0" aria-label="Upcoming launches">{tiles}</div>""", "launches stacked")
 
     recent = "".join(f'<li><a href="{ed_url(e)}"><time>{short_date(e["date"])}</time><span class="chip city {CITY[e["city"]]["cls"]}">{CITY[e["city"]]["name"]}</span><b>{esc(e["title"])}</b>{ICON_ARROW}</a></li>' for e in eds[1:9])
-    recent_html = card(f"""<div class="row-head"><h2>Recent reports</h2><a class="link" href="/editions/">All {len(eds)} {ICON_ARROW}</a></div><ul class="list">{recent}</ul>""", "recent")
+    recent_html = sec(f"""<h2>Recent reports</h2><p class="sub">Every report is dated and sourced.</p><a class="link" href="/editions/">All {len(eds)} reports {ICON_ARROW}</a>""", f'<ul class="list">{recent}</ul>', "recent")
 
     about_html = card(f"""<div class="about">
-  <figure class="portrait"><img src="/assets/img/nick.jpg" alt="Nick, investment consultant at Ownerss" loading="lazy" width="640" height="800"></figure>
+  <figure class="portrait tilt"><img src="/assets/img/nick.jpg" alt="Nick, investment consultant at Ownerss" loading="lazy" width="640" height="800"></figure>
   <div>
     <h2 class="display-2">I read the market from the developer's side.</h2>
     <p class="lede">For four years I worked inside some of Dubai's biggest developers, including Sobha, Binghatti and BnW. I've seen how launches are priced, how payment plans are built and what really happens to a unit between launch day and handover.</p>
     <p>Today I bring that inside view to investors directly as an investment consultant at Ownerss. My job is to put your capital into the right project, at the right entry, with a clear exit in mind. Just as often, it's steering you away from the ones that only look good in a brochure.</p>
     <div class="facts">
-      <div><b>AED 347M+</b><span>Capital consulted</span></div>
-      <div><b>10+</b><span>Nationalities</span></div>
-      <div><b>4 years</b><span>In Dubai real estate</span></div>
+      <div class="tile float tilt"><b>AED 347M+</b><span>Capital consulted</span></div>
+      <div class="tile float tilt"><b>10+</b><span>Nationalities</span></div>
+      <div class="tile float tilt"><b>4 years</b><span>In Dubai real estate</span></div>
     </div>
     <a class="btn" href="{wa_link("Hi Nick, I'd like to book a private consultation with you. When would suit?")}">{ICON_WA}<span>Book a private consultation</span></a>
   </div>
@@ -365,7 +374,7 @@ def build_editions_index(eds):
     out = []
     for m, lst in groups:
         rows = "".join(f'''<li data-city="{e['city']}"><a href="{ed_url(e)}"><time datetime="{e['date']}"><b>{d_parse(e['date']).day}</b>{d_parse(e['date']).strftime('%b')}</time><span class="chip city {CITY[e['city']]['cls']}">{CITY[e['city']]['name']}</span><span class="lt"><b>{esc(e['title'])}</b><span>{esc(first_sentence(e['take']))}</span></span>{ICON_ARROW}</a></li>''' for e in lst)
-        out.append(card(f'<h2>{m}</h2><ul class="list big">{rows}</ul>', "month"))
+        out.append(sec(f'<h2>{m.split()[0]}</h2><p class="sub">{m.split()[1]} · {len(lst)} reports</p>', f'<ul class="list big">{rows}</ul>', "month"))
     body = f"""<div class="stack">
   {card(f'''<h1 class="display">Every report.</h1><p class="lede">{len(eds)} sourced reads on the Dubai and Abu Dhabi markets, newest first. What was registered or announced, what it means, and the numbers behind it.</p>
   <div class="tabs" role="group" aria-label="Filter by city"><button class="tab" type="button" data-city-tab="all" aria-pressed="true">All</button><button class="tab" type="button" data-city-tab="dubai" aria-pressed="false">Dubai</button><button class="tab" type="button" data-city-tab="abudhabi" aria-pressed="false">Abu Dhabi</button></div>''', 'hero')}
@@ -379,7 +388,7 @@ def build_launches_index(launches):
     for key in CITY:
         lst = launches.get(key, [])
         if lst:
-            secs.append(card(f'<h2>{CITY[key]["name"]}</h2><div class="lgrid">{"".join(launch_tile(x, key) for x in lst)}</div>', "launches"))
+            secs.append(sec(f'<h2>{CITY[key]["name"]}</h2><p class="sub">{len(lst)} projects</p>', f'<div class="lgrid">{"".join(launch_tile(x, key) for x in lst)}</div>', "launches"))
     body = f"""<div class="stack">
   {card(f'<h1 class="display">Upcoming launches.</h1><p class="lede">New and upcoming projects in Dubai and Abu Dhabi worth knowing about. Pricing is often on request before launch; ask and I will send what the developer has released. Updated {esc(launches.get("updated", ""))}.</p>', 'hero')}
   {''.join(secs)}
@@ -395,18 +404,18 @@ def build_launch(x, city):
     if ll:
         q = "q" if m.get("pin") else "ll"
         note = {"area": "Approximate area.", "tbc": "Location to be confirmed."}.get(x.get("acc"), "Plot position from published material.")
-        mapcard = card(f"""<h2>Where it sits</h2><div class="mapbox"><iframe title="Map of {esc(x['name'])}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?{q}={ll}&amp;z={m.get('z', 13)}&amp;t=k&amp;hl=en&amp;output=embed"></iframe></div>
-<p class="cap">{note} <a href="https://www.google.com/maps/search/?api=1&amp;query={ll}">Open in Google Maps</a></p>""")
+        mapcard = sec(f"""<h2>Where it sits</h2><p class="sub">{note} <a href="https://www.google.com/maps/search/?api=1&amp;query={ll}">Open in Google Maps</a></p>""", f"""<div class="mapbox tile"><iframe title="Map of {esc(x['name'])}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?{q}={ll}&amp;z={m.get('z', 13)}&amp;t=k&amp;hl=en&amp;output=embed"></iframe></div>""")
     img = f'<img src="/assets/{esc(x["img"])}" alt="{esc(x["name"])}, {esc(x["tag"])}" width="1200" height="800">' if x.get("img") else ""
     s = x["status"]
     now = " now" if s.lower().startswith(("now", "just")) else ""
+    essentials = sec('<h2>The essentials</h2><p class="sub">I check every launch against the developer\'s delivery record, the payment plan and what similar units resell for. Ask and I will send you my read on this one, not just the brochure.</p>',
+                     f'''<dl class="specs"><div class="tile tilt"><dt>Developer</dt><dd>{esc(x['dev'])}</dd></div><div class="tile tilt"><dt>Location</dt><dd>{esc(x['loc'])}</dd></div><div class="tile tilt"><dt>Type</dt><dd>{esc(x['type'])}</dd></div><div class="tile tilt"><dt>Price</dt><dd>{esc(x['price'])}</dd></div></dl>''')
     hidden = f'<input type="hidden" name="project" value="{esc(x["name"])}">'
     body = f"""<div class="stack">
   <a class="back reveal" href="/launches/">{ICON_LEFT}<span>All launches</span></a>
   {card(f'''<div class="lhero-ph">{img}</div><div class="lhero-body"><div class="chips"><span class="chip status{now}">{esc(s)}</span><span class="chip">{c['name']}</span></div>
   <h1 class="display">{esc(x['name'])}</h1><p class="lede">{esc(x['note'])}</p></div>''', 'lhero')}
-  {card(f'''<h2>The essentials</h2><dl class="specs"><div><dt>Developer</dt><dd>{esc(x['dev'])}</dd></div><div><dt>Location</dt><dd>{esc(x['loc'])}</dd></div><div><dt>Type</dt><dd>{esc(x['type'])}</dd></div><div><dt>Price</dt><dd>{esc(x['price'])}</dd></div></dl>
-  <p class="note">I check every launch against the developer's delivery record, the payment plan and what similar units resell for. Ask and I will send you my read on this one, not just the brochure.</p>''')}
+  {essentials}
   {mapcard}
   {gate_card(f"Launch details: {x['name']}", None, form="launch-interest", heading="Get the details first.", sub="Floor plans, pricing and the payment plan as soon as they are released, plus my honest read on the project.", button="Send me the details", extra_hidden=hidden, perks=("Floor plans and payment plan when released", "My read on the developer's delivery record", "No spam, reply STOP any time"))}
 </div>"""

@@ -99,6 +99,21 @@
   var hash = location.hash.replace('#', '');
   if (hash === 'dubai' || hash === 'abudhabi') { var t = document.querySelector('[data-city-tab="' + hash + '"]'); if (t) t.click(); }
 
+  /* Tiles tilt toward the pointer and catch the light. */
+  if (!RM && window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    document.querySelectorAll('.tilt').forEach(function(t){
+      t.addEventListener('pointermove', function(ev){
+        var r = t.getBoundingClientRect();
+        var x = (ev.clientX - r.left) / r.width, yy = (ev.clientY - r.top) / r.height;
+        t.style.setProperty('--ry', ((x - 0.5) * 8).toFixed(2) + 'deg');
+        t.style.setProperty('--rx', ((0.5 - yy) * 6).toFixed(2) + 'deg');
+        t.style.setProperty('--mx', (x * 100).toFixed(1) + '%');
+        t.style.setProperty('--my', (yy * 100).toFixed(1) + '%');
+      });
+      t.addEventListener('pointerleave', function(){ t.style.setProperty('--rx', '0deg'); t.style.setProperty('--ry', '0deg'); });
+    });
+  }
+
   /* Country code guess from time zone. */
   var CC = {'Asia/Dubai':'+971','Asia/Kolkata':'+91','Asia/Calcutta':'+91','Europe/London':'+44','Asia/Riyadh':'+966','Asia/Qatar':'+974','Asia/Kuwait':'+965','Asia/Bahrain':'+973','Asia/Muscat':'+968','Asia/Karachi':'+92','Europe/Moscow':'+7','Asia/Shanghai':'+86','Asia/Singapore':'+65','Europe/Berlin':'+49','Europe/Paris':'+33','Africa/Johannesburg':'+27','Australia/Sydney':'+61','Africa/Lagos':'+234'};
   var guess = null;

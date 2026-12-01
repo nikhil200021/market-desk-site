@@ -4,7 +4,7 @@ Replaced on 1 Dec 2026 at Nick's request ("premium luxury, navy blue, blue and b
 
 ## World
 - Ground: a fixed sky, navy (#0A1738) fading to black (#03050B), with three slowly drifting blue glows (#2F63F0, #2149B8, #173A9A) and a fine grain overlay.
-- Cards: glass panels, gradient rgba(22,40,86,.58) to rgba(9,17,40,.72), 1px border rgba(160,185,255,.14), 26px radius, soft deep shadow, blurred backdrop.
+- Layout: no boxes. Sections sit open on the sky, heading on the left, content on the right, divided by faint hairlines. Information lives in small translucent glass tiles (gradient rgba(130,160,255,.13) to rgba(8,16,40,.18), 1px ice border, 20px radius) that float slowly and tilt toward the pointer.
 - Text: #EEF2FC, secondary #B4C0DC, tertiary #8492B5. Accent: ice blue #B9CEFF; buttons: blue gradient #4D7DF6 to #2D5BD8, pill shaped.
 - City accents: Dubai #8DB6FF, Abu Dhabi #7FDCCB (chip dots only). Chart colours are the editions' own (gold, teal, grey, copper), which read on the dark ground.
 
