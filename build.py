@@ -399,7 +399,7 @@ def build_home(eds, launches):
   <figure class="portrait tilt"><img src="/assets/img/nick.jpg" alt="Nick, investment consultant at Ownerss" loading="lazy" width="640" height="800"></figure>
   <div>
     <h2 class="display-2">I read the market from the developer's side.</h2>
-    <p class="lede">For four years I worked inside some of Dubai's biggest developers, including Sobha, Binghatti and BnW. I've seen how launches are priced, how payment plans are built and what really happens to a unit between launch day and handover.</p>
+    <p class="lede">For four years I worked inside some of Dubai's biggest developers, including Sobha and Binghatti. I've seen how launches are priced, how payment plans are built and what really happens to a unit between launch day and handover.</p>
     <p>Today I bring that inside view to investors directly as an investment consultant at Ownerss. My job is to put your capital into the right project, at the right entry, with a clear exit in mind. Just as often, it's steering you away from the ones that only look good in a brochure.</p>
     <div class="facts">
       <div class="tile float tilt"><b>AED 347M+</b><span>Capital consulted</span></div>
