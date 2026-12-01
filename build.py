@@ -195,7 +195,8 @@ def chart_card(e):
 
 
 def gate_card(label, pdf=None, form="report-request", heading="The full report continues.",
-              sub=None, button="Send me the full report", extra_hidden="", anchor="report", cover=None):
+              sub=None, button="Send me the full report", extra_hidden="", anchor="report", cover=None,
+              perks=("Every chart and source", "New reports as they land", "No spam, reply STOP any time")):
     if sub is None:
         sub = ("You have read the summary. The full PDF has every chart, the sources behind each figure, and what I would do next. It is free."
                if pdf else "Leave your details and I will send you this report, usually the same day. It is free.")
@@ -215,14 +216,14 @@ def gate_card(label, pdf=None, form="report-request", heading="The full report c
     {cover or ""}
     <h2 class="display-2">{esc(heading)}</h2>
     <p>{esc(sub)}</p>
-    <ul class="perks"><li>Every chart and source</li><li>New reports as they land</li><li>No spam, reply STOP any time</li></ul>
+    <ul class="perks">{"".join(f"<li>{esc(p)}</li>" for p in perks)}</ul>
   </div>
   <form name="{form}" method="POST" action="/thanks/" data-netlify="true" netlify-honeypot="company">
     <input type="hidden" name="form-name" value="{form}">
     <input type="hidden" name="report" value="{esc(label)}">
     {extra_hidden}
     <input type="hidden" name="phone" value="">
-    <p class="hp"><label>Company <input name="company" tabindex="-1" autocomplete="off"></label></p>
+    <p class="hp" aria-hidden="true"><label>Company <input name="company" tabindex="-1" autocomplete="off"></label></p>
     <label class="field"><span>Name</span><input name="name" required autocomplete="name" placeholder="Your full name"></label>
     <div class="field"><span id="ph-{anchor}">Phone or WhatsApp</span>
       <div class="phone"><select name="cc" aria-label="Country code">{cc}</select><input name="num" type="tel" required autocomplete="tel-national" inputmode="tel" placeholder="50 123 4567" pattern="[0-9 ()\\-]{{5,16}}" aria-labelledby="ph-{anchor}"></div>
@@ -242,7 +243,7 @@ def gate_card(label, pdf=None, form="report-request", heading="The full report c
 
 def locked_zone(e):
     smalls = "".join(card(f'<h3>{esc(s["t"])}</h3><p class="sub">{esc(s["d"])}</p>{svg_chart(s["svg"])}', "small") for s in e.get("small", []))
-    watch = "".join(f'<li><span class="n">{i:02d}</span><div><b>{esc(a)}</b><span>{esc(b)}</span></div></li>' for i, (a, b) in enumerate(e.get("watch", []), 1))
+    watch = "".join(f'<li><span class="n" aria-hidden="true"></span><div><b>{esc(a)}</b><span>{esc(b)}</span></div></li>' for i, (a, b) in enumerate(e.get("watch", []), 1))
     return f"""<div class="locked-zone" data-lock>
   <div class="smalls">{smalls}</div>
   {card(f'<h2>What I am watching next</h2><ul class="watch">{watch}</ul>', 'watchcard')}
@@ -320,7 +321,7 @@ def build_home(eds, launches):
     tiles = "".join(launch_tile(x, k) for x, k in all_l)
     launches_html = card(f"""<div class="row-head"><h2>Upcoming launches</h2><a class="link" href="/launches/">All {len(all_l)} {ICON_ARROW}</a></div>
 <p class="sub">New projects worth knowing about in Dubai and Abu Dhabi. Updated {esc(launches.get('updated', ''))}.</p>
-<div class="rail" tabindex="0" aria-label="Upcoming launches">{tiles}</div>""", "launches")
+<div class="rail" role="region" tabindex="0" aria-label="Upcoming launches">{tiles}</div>""", "launches")
 
     recent = "".join(f'<li><a href="{ed_url(e)}"><time>{short_date(e["date"])}</time><span class="chip city {CITY[e["city"]]["cls"]}">{CITY[e["city"]]["name"]}</span><b>{esc(e["title"])}</b>{ICON_ARROW}</a></li>' for e in eds[1:9])
     recent_html = card(f"""<div class="row-head"><h2>Recent reports</h2><a class="link" href="/editions/">All {len(eds)} {ICON_ARROW}</a></div><ul class="list">{recent}</ul>""", "recent")
@@ -407,7 +408,7 @@ def build_launch(x, city):
   {card(f'''<h2>The essentials</h2><dl class="specs"><div><dt>Developer</dt><dd>{esc(x['dev'])}</dd></div><div><dt>Location</dt><dd>{esc(x['loc'])}</dd></div><div><dt>Type</dt><dd>{esc(x['type'])}</dd></div><div><dt>Price</dt><dd>{esc(x['price'])}</dd></div></dl>
   <p class="note">I check every launch against the developer's delivery record, the payment plan and what similar units resell for. Ask and I will send you my read on this one, not just the brochure.</p>''')}
   {mapcard}
-  {gate_card(f"Launch details: {x['name']}", None, form="launch-interest", heading="Get the details first.", sub="Floor plans, pricing and the payment plan as soon as they are released, plus my honest read on the project.", button="Send me the details", extra_hidden=hidden)}
+  {gate_card(f"Launch details: {x['name']}", None, form="launch-interest", heading="Get the details first.", sub="Floor plans, pricing and the payment plan as soon as they are released, plus my honest read on the project.", button="Send me the details", extra_hidden=hidden, perks=("Floor plans and payment plan when released", "My read on the developer's delivery record", "No spam, reply STOP any time"))}
 </div>"""
     return page(f"{x['name']} by {x['dev']} · Upcoming launch · The Market Desk by Nick",
                 f"{x['name']} by {x['dev']}, {x['loc']}. {x['note']}", body, "launches", f"/launches/{slug(x['name'])}/")

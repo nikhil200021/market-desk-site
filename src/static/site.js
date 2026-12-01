@@ -1,5 +1,8 @@
 (function(){
-  var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var STILL = /[?&]still\b/.test(location.search);
+  if (STILL) document.documentElement.classList.add('still');
+  document.documentElement.classList.add('ready');
+  var RM = STILL || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   var KEY = 'md-known';
   function known(){ try { return localStorage.getItem(KEY) === '1'; } catch(e){ return false; } }
   function remember(){ try { localStorage.setItem(KEY, '1'); } catch(e){} }
@@ -55,14 +58,20 @@
       bar.style.transform = 'scaleX(' + (h > 0 ? Math.min(1, y / h) : 0) + ')';
     }
     if (!RM) {
-      var limit = 96;
+      /* Read every position first, then write, so the browser lays out once per frame. */
+      var act = document.activeElement, rows = [];
       cards.forEach(function(c){
         if (!c.classList.contains('in')) return;
+        if (c.classList.contains('gate') || (act && act !== document.body && c.contains(act))) { rows.push([c, 0]); return; }
         var r = c.getBoundingClientRect();
         if (r.bottom < -40 || r.top > innerHeight) return;
-        var over = y > 4 ? Math.max(0, limit - r.top) : 0;
-        var k = Math.min(1, over / Math.max(260, r.height * 0.9));
-        c.style.setProperty('--fade', (1 - k * 0.55).toFixed(3));
+        /* A card only softens once its last stretch is leaving the top of the screen. */
+        var over = y > 4 ? Math.max(0, 260 - r.bottom) : 0;
+        rows.push([c, Math.min(1, over / 260)]);
+      });
+      rows.forEach(function(row){
+        var c = row[0], k = row[1];
+        c.style.setProperty('--fade', (1 - k * 0.6).toFixed(3));
         c.style.setProperty('--shrink', (1 - k * 0.035).toFixed(4));
         c.classList.toggle('leaving', k > 0);
       });
@@ -125,7 +134,7 @@
       btn.disabled = true; btn.textContent = 'Sending…';
       var data = new FormData(form); data.delete('num'); data.delete('cc');
       fetch('/', { method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body:new URLSearchParams(data).toString() })
-        .then(function(r){ if (!r.ok) throw new Error(r.status); remember(); g.classList.add('is-done'); unlock(); if (pdf) download(pdf); })
+        .then(function(r){ if (!r.ok) throw new Error(r.status); remember(); g.classList.add('is-done'); unlock(); var h = g.querySelector('.done h3'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: false }); } if (pdf) download(pdf); })
         .catch(function(){ err.classList.add('show'); })
         .then(function(){ btn.disabled = false; btn.innerHTML = label; });
     });
