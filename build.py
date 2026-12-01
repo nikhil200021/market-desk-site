@@ -149,7 +149,7 @@ PULSE = """<div class="pulse" aria-hidden="true"><svg viewBox="0 0 1000 260" pre
 
 # ------------------------------------------------------------------ layout
 def page(title, desc, body, current="", path="/", report=False):
-    nav = [("/editions/", "Reports", "editions"), ("/launches/", "Launches", "launches"), ("/#about", "About", "about")]
+    nav = [("/editions/", "Reports", "editions"), ("/launches/", "Launches", "launches"), ("/calculator/", "Calculator", "calculator"), ("/#about", "About", "about")]
     links = "".join(f'<a href="{h}"{" aria-current=page" if k == current else ""}>{t}</a>' for h, t, k in nav)
     progress = '<div class="progress" aria-hidden="true"><i></i></div>' if report else ""
     return f"""<!doctype html>
@@ -458,6 +458,9 @@ def build_launches_index(launches):
 
 def build_launch(x, city):
     c = CITY[city]
+    pm = re.search(r"([0-9]+(?:\.[0-9]+)?)\s*(m|M|bn)", x.get("price", ""))
+    cprice = int(float(pm.group(1)) * (1e9 if pm.group(2) == "bn" else 1e6)) if pm else ""
+    calc_link = f'<a class="link" href="/calculator/?price={cprice}&amp;e={"auh" if city == "abudhabi" else "dxb-off"}">Work out the full cost {ICON_ARROW}</a>'
     m = x.get("map") or {}
     ll = f"{m.get('lat')},{m.get('lng')}" if m.get("lat") else ""
     mapcard = ""
@@ -468,7 +471,7 @@ def build_launch(x, city):
     img = f'<img src="/assets/{esc(x["img"])}" alt="{esc(x["name"])}, {esc(x["tag"])}" width="1200" height="800">' if x.get("img") else ""
     s = x["status"]
     now = " now" if s.lower().startswith(("now", "just")) else ""
-    essentials = sec('<h2>The essentials</h2><p class="sub">I check every launch against the developer\'s delivery record, the payment plan and what similar units resell for. Ask and I will send you my read on this one, not just the brochure.</p>',
+    essentials = sec('<h2>The essentials</h2>' + calc_link + '<p class="sub">I check every launch against the developer\'s delivery record, the payment plan and what similar units resell for. Ask and I will send you my read on this one, not just the brochure.</p>',
                      f'''<dl class="specs"><div class="tile tilt"><dt>Developer</dt><dd>{esc(x['dev'])}</dd></div><div class="tile tilt"><dt>Location</dt><dd>{esc(x['loc'])}</dd></div><div class="tile tilt"><dt>Type</dt><dd>{esc(x['type'])}</dd></div><div class="tile tilt"><dt>Price</dt><dd>{esc(x['price'])}</dd></div></dl>''')
     hidden = f'<input type="hidden" name="project" value="{esc(x["name"])}">'
     body = f"""<div class="stack">
@@ -481,6 +484,69 @@ def build_launch(x, city):
 </div>"""
     return page(f"{x['name']} by {x['dev']} · Upcoming launch · The Market Desk by Nick",
                 f"{x['name']} by {x['dev']}, {x['loc']}. {x['note']}", body, "launches", f"/launches/{slug(x['name'])}/")
+
+
+def build_calculator():
+    def num(name, label, value, step="any", suffix="", hint=""):
+        em = f"<em>{suffix}</em>" if suffix else ""
+        sm = f"<small>{hint}</small>" if hint else ""
+        return (f'<label class="field"><span>{label}</span><div class="unit"><input type="number" inputmode="decimal" name="{name}" value="{value}" step="{step}" min="0">'
+                f'{em}</div>{sm}</label>')
+    hero = card('<h1 class="display">What it really costs.</h1><p class="lede">Put in the price and the payment plan. See every fee, each instalment by date, the yield, and all of it in your own currency. Fees are typical figures from the published schedules; I confirm the exact numbers for your unit before you commit.</p>', 'hero')
+    fields = "".join([
+        num("price", "Price", 2500000, "1000", "AED"),
+        num("size", "Size", 1200, "1", "sq ft"),
+        num("booking", "On booking", 10, "1", "%"),
+        num("during", "During construction", 50, "1", "%", "Spread evenly over the months below"),
+        num("months", "Construction period", 30, "1", "months"),
+        num("handover", "On handover", 40, "1", "%"),
+        num("post", "After handover", 0, "1", "%", "Post-handover plans only"),
+        num("postMonths", "Paid over", 0, "1", "months"),
+        num("rent", "Expected annual rent", 180000, "1000", "AED", "Ask me for real rents in the building"),
+        num("service", "Service charge", 18, "0.5", "AED / sq ft / yr"),
+        num("fee", "Registration fee", 4, "0.1", "%", "Dubai 4%, sometimes waived by the developer. Abu Dhabi 2%"),
+        '<label class="field"><span>Show in</span><select name="ccy"><option>AED</option><option>GBP</option><option>USD</option><option>INR</option><option>EUR</option></select></label>',
+    ])
+    ltv = num("ltv", "Loan", 50, "1", "% of price")
+    gate = gate_card("Cost breakdown", None, form="calculator-request", heading="Get this breakdown checked.",
+                     sub="I will check every figure against the developer's sheet and the current fee schedule, and send it back with real rents for the building.",
+                     button="Send me the checked breakdown", extra_hidden='<input type="hidden" name="breakdown" value="">', anchor="report",
+                     perks=("Fees confirmed for your exact unit", "Real rents and resale prices nearby", "No spam, reply STOP any time"))
+    body = f"""<div class="stack calc-page">
+  {hero}
+  <section class="card reveal sec calc" id="calc" data-calc>
+    <div class="sh">
+      <h2>Your numbers</h2>
+      <p class="sub">Change anything. The breakdown updates as you type.</p>
+      <div class="tabs" role="group" aria-label="Emirate and stage">
+        <button class="tab" type="button" data-set="dxb-off" aria-pressed="true">Dubai off-plan</button>
+        <button class="tab" type="button" data-set="dxb-ready" aria-pressed="false">Dubai ready</button>
+        <button class="tab" type="button" data-set="auh" aria-pressed="false">Abu Dhabi</button>
+      </div>
+    </div>
+    <div class="sb">
+      <form class="tile calc-form" onsubmit="return false">
+        <div class="calc-grid">{fields}</div>
+        <label class="consent calc-toggle"><input type="checkbox" name="mortgage"><span>I will use a mortgage (adds registration of 0.25% of the loan plus about AED 290)</span></label>
+        <div class="mort" hidden>{ltv}</div>
+      </form>
+      <div class="calc-out" aria-live="polite">
+        <div class="kpis">
+          <div class="kpi tile tilt"><span class="kl">Total to own</span><span class="kv"><b data-out="total">–</b></span><span class="kn">Price plus fees</span></div>
+          <div class="kpi tile tilt"><span class="kl">Before the keys</span><span class="kv"><b data-out="before">–</b></span><span class="kn">Booking, construction and fees</span></div>
+          <div class="kpi tile tilt"><span class="kl">Gross yield</span><span class="kv"><b data-out="gross">–</b></span><span class="kn">Annual rent over price</span></div>
+          <div class="kpi tile tilt"><span class="kl">Net yield</span><span class="kv"><b data-out="net">–</b></span><span class="kn">After service charge</span></div>
+        </div>
+        <div class="tile calc-table"><h3>Fees</h3><dl data-out="fees"></dl></div>
+        <div class="tile calc-table"><h3>Payment schedule</h3><ol class="sched" data-out="sched"></ol></div>
+        <p class="cap" data-out="fx"></p>
+      </div>
+    </div>
+  </section>
+  {gate}
+</div>"""
+    return page("Dubai and Abu Dhabi property cost calculator · The Market Desk by Nick",
+                "Every fee, each instalment by date and the yield for a Dubai or Abu Dhabi property, in your own currency.", body, "calculator", "/calculator/")
 
 
 def build_thanks():
@@ -562,9 +628,10 @@ def main():
         for x in launches.get(key, []):
             write(f"launches/{slug(x['name'])}/index.html", build_launch(x, key))
     write("thanks/index.html", build_thanks())
+    write("calculator/index.html", build_calculator())
     # Old single-page links (reports/...) keep working.
     write("_redirects", "/reports/*  /assets/reports/:splat  301\n")
-    urls = ["/", "/editions/", "/launches/"] + [ed_url(e) for e in eds] + \
+    urls = ["/", "/editions/", "/launches/", "/calculator/"] + [ed_url(e) for e in eds] + \
            [f"/launches/{slug(x['name'])}/" for k in CITY for x in launches.get(k, [])]
     write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
           "".join(f"<url><loc>{SITE_URL}{u}</loc></url>" for u in urls) + "</urlset>")

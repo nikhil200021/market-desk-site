@@ -155,3 +155,92 @@
     });
   });
 })();
+
+/* ---------- Investor cost calculator ---------- */
+(function(){
+  var root = document.querySelector('[data-calc]');
+  if (!root) return;
+  var f = root.querySelector('.calc-form');
+  var out = function(k){ return root.querySelector('[data-out="' + k + '"]'); };
+  var PEG = 3.6725;                                   /* AED per USD, fixed peg */
+  var RATES = { USD: 1, GBP: 0.76596, INR: 92.5, EUR: 0.91684 }, ratesNote = 'Rates of 1 December 2026';
+  var SYM = { AED: 'AED ', USD: '$', GBP: '£', INR: '₹', EUR: '€' };
+  var mode = 'dxb-off';
+  var q = new URLSearchParams(location.search);
+  if (q.get('price')) f.price.value = q.get('price');
+  if (q.get('e')) mode = q.get('e');
+
+  fetch('https://api.frankfurter.dev/v1/latest?base=USD&symbols=GBP,INR,EUR')
+    .then(function(r){ return r.json(); })
+    .then(function(j){ if (j && j.rates) { RATES = Object.assign({ USD: 1 }, j.rates); ratesNote = 'Live rates, ' + j.date + ' (ECB via Frankfurter)'; calc(); } })
+    .catch(function(){});
+
+  function v(n){ var x = parseFloat(f[n].value); return isFinite(x) ? x : 0; }
+  function money(aed){
+    var c = f.ccy.value, x = c === 'AED' ? aed : aed / PEG * RATES[c];
+    return SYM[c] + Math.round(x).toLocaleString('en-US');
+  }
+  function addMonths(d, m){ var r = new Date(d); r.setMonth(r.getMonth() + m); return r; }
+  function fmtDate(d){ return d.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }); }
+
+  function setMode(m){
+    mode = m;
+    root.querySelectorAll('[data-set]').forEach(function(b){ b.setAttribute('aria-pressed', String(b.getAttribute('data-set') === m)); });
+    f.fee.value = m === 'auh' ? 2 : 4;
+    var ready = m === 'dxb-ready';
+    ['booking','during','months','handover','post','postMonths'].forEach(function(n){ f[n].closest('.field').hidden = ready; });
+    calc();
+  }
+
+  function calc(){
+    var price = v('price'), fees = [], ready = mode === 'dxb-ready';
+    var reg = price * v('fee') / 100;
+    fees.push([mode === 'auh' ? 'Registration fee (' + v('fee') + '%, often split with the seller on resale)' : (ready ? 'DLD transfer fee (' + v('fee') + '%)' : 'DLD Oqood registration (' + v('fee') + '%)'), reg]);
+    if (ready) {
+      fees.push(['Title deed (typical)', 580]);
+      fees.push(['Trustee office (typical, incl. VAT)', price < 500000 ? 2100 : 4200]);
+      fees.push(['Agency fee (typical 2% + VAT)', price * 0.02 * 1.05]);
+    } else if (mode !== 'auh') {
+      fees.push(['Oqood admin fees', null]);
+    }
+    if (f.mortgage.checked) {
+      var loan = price * v('ltv') / 100;
+      fees.push(['Mortgage registration (0.25% + AED 290)', loan * 0.0025 + 290]);
+      fees.push(['Bank valuation (typical)', 3000]);
+    }
+    var feeTotal = fees.reduce(function(s, x){ return s + (x[1] || 0); }, 0);
+    out('fees').innerHTML = fees.map(function(x){ return '<div><dt>' + x[0] + '</dt><dd>' + (x[1] === null ? 'Small, confirm' : money(x[1])) + '</dd></div>'; }).join('') +
+      '<div class="tot"><dt>All fees</dt><dd>' + money(feeTotal) + '</dd></div>';
+
+    var rows = [], now = new Date(), before;
+    if (ready) {
+      rows.push([fmtDate(now), 'Full price at transfer', price]);
+      before = price + feeTotal;
+    } else {
+      var bk = v('booking'), du = v('during'), mo = Math.max(1, Math.round(v('months'))), ho = v('handover'), po = v('post'), pm = Math.max(1, Math.round(v('postMonths')));
+      var sum = bk + du + ho + po;
+      rows.push([fmtDate(now), 'Booking (' + bk + '%) plus fees', price * bk / 100 + feeTotal]);
+      if (du > 0) rows.push([fmtDate(addMonths(now, 1)) + ' to ' + fmtDate(addMonths(now, mo)), du + '% over ' + mo + ' months, about ' + money(price * du / 100 / mo) + ' a month', price * du / 100]);
+      rows.push([fmtDate(addMonths(now, mo)), 'On handover (' + ho + '%)', price * ho / 100]);
+      if (po > 0) rows.push([fmtDate(addMonths(now, mo + 1)) + ' to ' + fmtDate(addMonths(now, mo + pm)), po + '% after handover over ' + pm + ' months', price * po / 100]);
+      before = price * (bk + du) / 100 + feeTotal;
+      if (Math.abs(sum - 100) > 0.01) rows.push(['', 'Check the plan: it adds up to ' + sum + '%, not 100%', null]);
+    }
+    out('sched').innerHTML = rows.map(function(r){ return '<li><time>' + r[0] + '</time><span>' + r[1] + '</span><b>' + (r[2] === null ? '' : money(r[2])) + '</b></li>'; }).join('');
+
+    var rent = v('rent'), svc = v('service') * v('size');
+    out('total').textContent = money(price + feeTotal);
+    out('before').textContent = money(before);
+    out('gross').textContent = price ? (rent / price * 100).toFixed(1) + '%' : '–';
+    out('net').textContent = price ? ((rent - svc) / price * 100).toFixed(1) + '%' : '–';
+    out('fx').textContent = (f.ccy.value === 'AED' ? '' : ratesNote + '. AED is pegged at 3.6725 to the US dollar. ') + 'Typical fees from published schedules; I confirm exact figures for your unit. Not financial advice.';
+
+    var bd = document.querySelector('input[name="breakdown"]');
+    if (bd) bd.value = [mode, 'price AED ' + price, 'fees AED ' + Math.round(feeTotal), 'before keys AED ' + Math.round(before), 'rent AED ' + rent, f.mortgage.checked ? 'mortgage ' + v('ltv') + '%' : 'no mortgage'].join(' | ');
+  }
+
+  root.querySelectorAll('[data-set]').forEach(function(b){ b.addEventListener('click', function(){ setMode(b.getAttribute('data-set')); }); });
+  f.addEventListener('input', calc);
+  f.mortgage.addEventListener('change', function(){ root.querySelector('.mort').hidden = !f.mortgage.checked; calc(); });
+  setMode(mode);
+})();

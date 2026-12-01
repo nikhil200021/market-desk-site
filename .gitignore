@@ -7,3 +7,8 @@ src/static/reports/
 .impeccable/config.local.json
 .DS_Store
 __pycache__/
+
+# client data and pages never go in the public repo
+clients/*
+!clients/sample-client.json
+client-pages/

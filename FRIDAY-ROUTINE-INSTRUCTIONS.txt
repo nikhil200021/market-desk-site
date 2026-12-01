@@ -1,3 +1,5 @@
+Nick here: run this website update now, and from now on use these as the standing Friday instructions (they replace the old ones).
+
 WEEKLY WEBSITE UPDATE: The Market Desk by Nick. Nick chose weekly updates (29 Oct 2026) so the Netlify free plan is never exceeded. The site is published DIRECTLY to Netlify through the Netlify connector; Nick never drags a zip. Re-arm at the end.
 
 DESIGN CHANGE (1 Dec 2026): the site was redesigned (premium navy, report-first card stack, a page per edition and per launch). The design and its build script live in Nick's private GitHub repo https://github.com/nikhil200021/market-desk-site. This pipeline still produces the editions exactly as before (archive.json, takeaways, PDFs). It no longer publishes the old single page: the old build output is only the INPUT to the new build. Never publish the old single-page design again.
