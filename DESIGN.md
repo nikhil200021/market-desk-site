@@ -1,6 +1,6 @@
 # Design: The Market Desk by Nick
 
-Replaced on 1 Dec 2026 at Nick's request ("premium luxury, navy blue, blue and black gradient fade, motion, every part of the info a card that scrolls past, report first, form as an interrupt"). This brief is pinned by Nick and overrides earlier directions.
+Replaced on 1 Dec 2026 at Nick's request (updated the same day: open layout with translucent tiles; every report opening built from its own content: a navy-tinted Sentinel-2 2016 satellite view of the place it covers, its chart values as glowing columns, its headline figure huge and faint, and a ticker of its figures) ("premium luxury, navy blue, blue and black gradient fade, motion, every part of the info a card that scrolls past, report first, form as an interrupt"). This brief is pinned by Nick and overrides earlier directions.
 
 ## World
 - Ground: a fixed sky, navy (#0A1738) fading to black (#03050B), with three slowly drifting blue glows (#2F63F0, #2149B8, #173A9A) and a fine grain overlay.

@@ -145,7 +145,7 @@ main{padding:clamp(16px,3vw,36px) 0 clamp(56px,8vw,110px)}
 @keyframes draw{to{stroke-dashoffset:0}}
 @keyframes fadein{to{opacity:.55}}
 @keyframes beat{0%,100%{r:4}50%{r:7}}
-.hero>*:not(.pulse):not(.cue){position:relative;z-index:1}
+.hero>*:not(.pulse):not(.cue):not(.sat):not(.sat-cap):not(.ghost-fig):not(.skyline){position:relative;z-index:1}
 .hero>.cue{z-index:1}
 
 /* report cover in the interrupt */
@@ -533,3 +533,66 @@ html,body{overflow-x:clip}
 .card.hero::after{right:0}
 .pulse{overflow:hidden}
 .gate-glow{left:0}
+
+/* =====================================================================
+   REPORT VISUALS: satellite of the place, the report's own figures.
+   ===================================================================== */
+.card.hero{isolation:isolate}
+.sat{position:absolute;z-index:-1;top:-76px;bottom:0;left:calc(50% - 50vw);right:calc(50% - 50vw);overflow:hidden;container-type:size;pointer-events:none}
+.sat-grid{position:absolute;left:50%;top:50%;display:grid;grid-template-columns:repeat(var(--cols),1fr);width:max(100cqw,calc(100cqh * var(--cols) / var(--rows)));aspect-ratio:var(--cols)/var(--rows);transform:translate(-50%,-50%) scale(1.04);animation:kenburns 60s var(--ease-soft) infinite alternate}
+.sat-grid img{display:block;width:100%;height:auto;filter:saturate(.55) brightness(.62) contrast(1.18)}
+@keyframes kenburns{to{transform:translate(-48%,-51%) scale(1.14)}}
+/* navy tint, then fade to the page so the text always reads */
+.sat::before{content:"";position:absolute;inset:0;z-index:1;background:#16328A;mix-blend-mode:color;opacity:.7}
+.sat::after{content:"";position:absolute;inset:0;z-index:2;background:
+  linear-gradient(90deg,rgba(3,6,15,.92) 0%,rgba(3,6,15,.7) 38%,rgba(3,6,15,.25) 72%,rgba(3,6,15,.45) 100%),
+  linear-gradient(180deg,rgba(5,9,19,.75) 0%,rgba(5,9,19,0) 22%,rgba(5,9,19,0) 60%,#03050B 100%)}
+.sat-cap{position:absolute;right:0;bottom:calc(clamp(56px,7vw,96px) + 158px);z-index:1;font-size:12.5px;letter-spacing:.04em;color:rgba(200,214,245,.7);display:inline-flex;align-items:center;gap:8px}
+.sat-cap::before{content:"";width:7px;height:7px;border-radius:50%;background:#8DB6FF;box-shadow:0 0 10px #8DB6FF}
+.card.hero:has(.sat) .hero::after,.card.hero:has(.sat)::after{opacity:.5}
+/* index pages: a calmer backdrop */
+.stack>.card.hero:not(:has(.read)) .sat::after{background:linear-gradient(90deg,rgba(3,6,15,.94),rgba(3,6,15,.55) 60%,rgba(3,6,15,.6)),linear-gradient(180deg,rgba(5,9,19,.7),rgba(5,9,19,0) 30%,rgba(5,9,19,0) 60%,#03050B)}
+.stack>.card.hero:not(:has(.read)){min-height:62vh;justify-content:flex-end}
+
+/* the report's headline figure, huge and faint behind the title */
+.ghost-fig{position:absolute;z-index:-1;right:-1%;top:clamp(40px,7vw,110px);font:500 clamp(140px,22vw,340px)/.8 var(--serif);letter-spacing:-.04em;color:transparent;-webkit-text-stroke:1px rgba(185,206,255,.16);white-space:nowrap;pointer-events:none;user-select:none}
+.ghost-fig small{font-size:.35em;font-style:italic;-webkit-text-stroke:1px rgba(185,206,255,.14)}
+
+/* the report's chart values as a glowing skyline */
+.skyline{position:absolute;left:0;right:0;bottom:clamp(20px,3vw,40px);height:150px;margin:0;padding:0;list-style:none;display:flex;align-items:flex-end;gap:clamp(10px,2vw,28px);z-index:0;pointer-events:none}
+.skyline li{position:relative;flex:1;max-width:220px;height:100%;display:flex;flex-direction:column;justify-content:flex-end}
+.skyline i{display:block;height:var(--h);border-radius:10px 10px 2px 2px;background:linear-gradient(180deg,rgba(141,182,255,.55),rgba(63,114,242,.18) 60%,rgba(63,114,242,.04));box-shadow:inset 0 1px 0 rgba(220,230,255,.6),0 0 40px -10px rgba(63,114,242,.8);transform-origin:bottom}
+.skyline .bv{font:500 22px/1 var(--serif);color:var(--text);margin-bottom:8px}
+.skyline .bl{margin-top:8px;font-size:11.5px;line-height:1.3;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.js .skyline i{transform:scaleY(.02);transition:transform 1.6s var(--ease);transition-delay:calc(.4s + var(--i) * .12s)}
+.js .skyline .bv{opacity:0;transition:opacity .8s;transition-delay:calc(1.2s + var(--i) * .12s)}
+.js .in .skyline i{transform:scaleY(1)}
+.js .in .skyline .bv{opacity:1}
+
+/* the day's figures, moving */
+.ticker{position:relative;margin:0 calc(50% - 50vw);overflow:hidden;border-top:1px solid rgba(160,185,255,.14);border-bottom:1px solid rgba(160,185,255,.14);background:linear-gradient(90deg,rgba(10,23,56,.6),rgba(16,34,79,.35),rgba(10,23,56,.6));-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.tk-track{display:flex;width:max-content;animation:tick 60s linear infinite}
+.ticker:hover .tk-track{animation-play-state:paused}
+.tk{display:inline-flex;align-items:baseline;gap:10px;padding:16px 34px;white-space:nowrap;font:500 22px/1 var(--serif);color:var(--text);border-right:1px solid rgba(160,185,255,.12)}
+.tk b{font:600 11.5px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--ice)}
+.tk small{font-style:italic;font-size:15px;color:var(--text-2)}
+.tk em{font:400 13.5px/1 var(--sans);font-style:normal;color:var(--text-3)}
+@keyframes tick{to{transform:translateX(-50%)}}
+
+/* bigger chart, full width */
+.chartcard .chart-tile{padding:clamp(22px,3.4vw,44px)}
+.chartcard .chart-d .chart{max-width:100%}
+
+@media (max-width:700px){
+  .ghost-fig{font-size:150px;top:120px;right:-4%}
+  .skyline{height:120px;gap:8px}
+  .skyline .bv{font-size:17px}
+  .skyline .bl{font-size:10.5px}
+  .sat-cap{bottom:auto;top:-12px;right:0;font-size:11.5px}
+  .tk{font-size:19px;padding:13px 22px}
+}
+@media (prefers-reduced-motion:reduce){.sat-grid,.tk-track{animation:none}.js .skyline i{transform:none;transition:none}.js .skyline .bv{opacity:1;transition:none}}
+.still .sat-grid,.still .tk-track{animation:none!important}
+.still.js .skyline i{transform:none!important}.still.js .skyline .bv{opacity:1!important}
+
+.skyline li{min-width:0}

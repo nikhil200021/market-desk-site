@@ -79,6 +79,63 @@ def read_minutes(e):
     return max(2, round(words / 180) + 2)
 
 
+PLACES = json.loads((ROOT / "data" / "places.json").read_text(encoding="utf-8")) if (ROOT / "data" / "places.json").exists() else []
+SAT_CREDIT = "Satellite: Sentinel-2 cloudless 2016 by EOX IT Services GmbH (s2maps.eu), CC BY 4.0, contains modified Copernicus Sentinel data 2016 & 2017"
+
+
+def pick_place(e):
+    """The place a report talks about most; the city view when it names none."""
+    text = " ".join([e.get("title", ""), e.get("badge_d", ""), e.get("take", ""), e.get("wide_t", ""), e.get("wide_d", "")] +
+                    [k.get("label", "") + " " + k.get("note", "") for k in e.get("kpis", [])]).lower()
+    best, score = None, 0
+    for p in PLACES:
+        if p["city"] != e.get("city") or not p.get("keys"):
+            continue
+        s = sum(text.count(k) for k in p["keys"])
+        if s > score:
+            best, score = p, s
+    if not best:
+        best = next((p for p in PLACES if p["id"] == e.get("city")), None)
+    return best
+
+
+def sat_layer(place, cap=True):
+    if not place or not place.get("tiles"):
+        return ""
+    imgs = "".join(f'<img src="/assets/{t}" alt="" width="256" height="256" decoding="async">' for t in place["tiles"])
+    caption = f'<span class="sat-cap">{esc(place["name"])} · satellite, 2016</span>' if cap else ""
+    return f'<div class="sat" aria-hidden="true"><div class="sat-grid" style="--cols:{place["cols"]};--rows:{place["rows"]}">{imgs}</div></div>{caption}'
+
+
+def chart_pairs(svg):
+    """(label, value) pairs from an edition chart, in drawing order."""
+    labels = re.findall(r'class="cl"[^>]*>([^<]+)<', svg)
+    values = re.findall(r'class="cv"[^>]*>([^<]+)<', svg)
+    out = []
+    for l, v in zip(labels, values):
+        try:
+            out.append((html.unescape(l), html.unescape(v), float(re.sub(r"[^0-9.]", "", v) or "nan")))
+        except ValueError:
+            pass
+    return [x for x in out if x[2] == x[2] and x[2] > 0]
+
+
+def skyline(e):
+    pairs = chart_pairs(e.get("wide_svg", ""))
+    if len(pairs) < 2:
+        return ""
+    top = max(v for _, _, v in pairs)
+    bars = "".join(f'<li style="--h:{max(6, round(v / top * 100))}%;--i:{i}"><span class="bv">{esc(raw)}</span><i></i><span class="bl">{esc(l)}</span></li>'
+                   for i, (l, raw, v) in enumerate(pairs))
+    return f'<ol class="skyline" aria-hidden="true">{bars}</ol>'
+
+
+def ticker(e):
+    items = "".join(f'<span class="tk"><b>{esc(k["label"])}</b>{esc(k["val"])}<small>{esc(k["unit"])}</small><em>{esc(k["sub"])}</em></span>' for k in e.get("kpis", []))
+    items += "".join(f'<span class="tk"><b>Watch</b>{esc(a)}<em>{esc(b)}</em></span>' for a, b in e.get("watch", []))
+    return f'<div class="ticker" aria-hidden="true"><div class="tk-track">{items}{items}</div></div>'
+
+
 ICON_WA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.8-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>'
 ICON_ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg>'
 ICON_LEFT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M19 12H5M11 6l-6 6 6 6"/></svg>'
@@ -144,7 +201,7 @@ def page(title, desc, body, current="", path="/", report=False):
         <ul><li><a href="{wa_link("Hi Nick, I'd like to book a private consultation with you. When would suit?")}">WhatsApp +971 50 761 5216</a></li><li><a href="/#report">Get the latest report</a></li></ul>
       </div>
     </div>
-    <p class="fine">© {date.today().year} The Market Desk by Nick. Market commentary for information only, not financial advice. Figures are drawn from the published sources named in each report and dated accordingly. Abu Dhabi freehold for foreign owners applies only in designated investment zones; confirm the designation for any specific property.</p>
+    <p class="fine">© {date.today().year} The Market Desk by Nick. Market commentary for information only, not financial advice. Figures are drawn from the published sources named in each report and dated accordingly. Abu Dhabi freehold for foreign owners applies only in designated investment zones; confirm the designation for any specific property. {SAT_CREDIT}.</p>
   </div>
 </footer>
 <script src="/assets/site.js?v={VER}" defer></script>
@@ -175,8 +232,11 @@ def kpi_tile(k, extra=""):
 def hero_card(e):
     c = CITY[e["city"]]
     k = e["kpis"][0]
+    place = pick_place(e)
     return card(f"""
-  <div class="chips"><span class="chip city {c['cls']}">{c['name']}</span><span class="chip"><time datetime="{e['date']}">{esc(e['datelong'])}</time></span><span class="chip ghost">{read_minutes(e)} min read</span></div>
+  {sat_layer(place)}
+  <span class="ghost-fig" aria-hidden="true">{esc(k['val'])}<small>{esc(k['unit'])}</small></span>
+  <div class="chips"><span class="chip city {c['cls']}">{c['name']}</span>{f'<span class="chip">{esc(place["name"])}</span>' if place and place.get("keys") else ""}<span class="chip"><time datetime="{e['date']}">{esc(e['datelong'])}</time></span><span class="chip ghost">{read_minutes(e)} min read</span></div>
   <h1 class="display">{esc(e['title'])}</h1>
   <p class="strap">{esc(e['badge_d'])}</p>
   <div class="hero-cols">
@@ -188,7 +248,7 @@ def hero_card(e):
       <a class="cue" href="#numbers">Keep reading {ICON_DOWN}</a>
     </aside>
   </div>
-  {PULSE}""", "hero")
+  {skyline(e) or PULSE}""", "hero") + ticker(e)
 
 
 def numbers_card(e):
@@ -203,7 +263,7 @@ def chart_card(e):
                f"""<div class="tile chart-tile"><ul class="legend">{legend}</ul>
 <div class="chart-d">{svg_chart(e['wide_svg'])}</div>
 <div class="chart-m">{svg_chart(e.get('wide_mob') or e['wide_svg'])}</div>
-<p class="cap">{esc(e['wide_cap'])}</p></div>""", "chartcard")
+<p class="cap">{esc(e['wide_cap'])}</p></div>""", "chartcard stacked")
 
 
 def gate_card(label, pdf=None, form="report-request", heading="The full report continues.",
@@ -376,7 +436,7 @@ def build_editions_index(eds):
         rows = "".join(f'''<li data-city="{e['city']}"><a href="{ed_url(e)}"><time datetime="{e['date']}"><b>{d_parse(e['date']).day}</b>{d_parse(e['date']).strftime('%b')}</time><span class="chip city {CITY[e['city']]['cls']}">{CITY[e['city']]['name']}</span><span class="lt"><b>{esc(e['title'])}</b><span>{esc(first_sentence(e['take']))}</span></span>{ICON_ARROW}</a></li>''' for e in lst)
         out.append(sec(f'<h2>{m.split()[0]}</h2><p class="sub">{m.split()[1]} · {len(lst)} reports</p>', f'<ul class="list big">{rows}</ul>', "month"))
     body = f"""<div class="stack">
-  {card(f'''<h1 class="display">Every report.</h1><p class="lede">{len(eds)} sourced reads on the Dubai and Abu Dhabi markets, newest first. What was registered or announced, what it means, and the numbers behind it.</p>
+  {card(sat_layer(next((p for p in PLACES if p["id"] == "dubai"), None), cap=False) + f'''<h1 class="display">Every report.</h1><p class="lede">{len(eds)} sourced reads on the Dubai and Abu Dhabi markets, newest first. What was registered or announced, what it means, and the numbers behind it.</p>
   <div class="tabs" role="group" aria-label="Filter by city"><button class="tab" type="button" data-city-tab="all" aria-pressed="true">All</button><button class="tab" type="button" data-city-tab="dubai" aria-pressed="false">Dubai</button><button class="tab" type="button" data-city-tab="abudhabi" aria-pressed="false">Abu Dhabi</button></div>''', 'hero')}
   {''.join(out)}
 </div>"""
@@ -390,7 +450,7 @@ def build_launches_index(launches):
         if lst:
             secs.append(sec(f'<h2>{CITY[key]["name"]}</h2><p class="sub">{len(lst)} projects</p>', f'<div class="lgrid">{"".join(launch_tile(x, key) for x in lst)}</div>', "launches"))
     body = f"""<div class="stack">
-  {card(f'<h1 class="display">Upcoming launches.</h1><p class="lede">New and upcoming projects in Dubai and Abu Dhabi worth knowing about. Pricing is often on request before launch; ask and I will send what the developer has released. Updated {esc(launches.get("updated", ""))}.</p>', 'hero')}
+  {card(sat_layer(next((p for p in PLACES if p["id"] == "abudhabi"), None), cap=False) + f'<h1 class="display">Upcoming launches.</h1><p class="lede">New and upcoming projects in Dubai and Abu Dhabi worth knowing about. Pricing is often on request before launch; ask and I will send what the developer has released. Updated {esc(launches.get("updated", ""))}.</p>', 'hero')}
   {''.join(secs)}
 </div>"""
     return page("Upcoming launches · The Market Desk by Nick", "New and upcoming property launches in Dubai and Abu Dhabi.", body, "launches", "/launches/")
