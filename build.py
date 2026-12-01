@@ -547,7 +547,7 @@ def build_calculator():
         <label class="consent calc-toggle"><input type="checkbox" name="mortgage"><span>I will use a mortgage</span></label>
         <div class="mort" hidden>
           <div class="calc-grid">
-            <label class="field"><span>Buyer and property</span><select name="cat">{cats}</select><small>Central Bank loan limit for this case</small></label>
+            <label class="field"><span>You and the property</span><select name="cat">{cats}</select><small>Central Bank loan limit for this case</small></label>
             {ltv}
             {num("years", "Loan term", 25, "1", "years", "Central Bank maximum: 25 years")}
             {num("fixed", "Introductory fixed rate", bank_fixed, "0.01", "% a year")}
