@@ -229,10 +229,16 @@
     out('sched').innerHTML = rows.map(function(r){ return '<li><time>' + r[0] + '</time><span>' + r[1] + '</span><b>' + (r[2] === null ? '' : money(r[2])) + '</b></li>'; }).join('');
 
     var rent = v('rent'), svc = v('service') * v('size');
-    out('total').textContent = money(price + feeTotal);
-    out('before').textContent = money(before);
-    out('gross').textContent = price ? (rent / price * 100).toFixed(1) + '%' : '–';
-    out('net').textContent = price ? ((rent - svc) / price * 100).toFixed(1) + '%' : '–';
+    function put(k, val){
+      var el = out(k);
+      if (el.textContent === val) return;
+      el.textContent = val;
+      el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+    }
+    put('total', money(price + feeTotal));
+    put('before', money(before));
+    put('gross', price ? (rent / price * 100).toFixed(1) + '%' : '–');
+    put('net', price ? ((rent - svc) / price * 100).toFixed(1) + '%' : '–');
     out('fx').textContent = (f.ccy.value === 'AED' ? '' : ratesNote + '. AED is pegged at 3.6725 to the US dollar. ') + 'Typical fees from published schedules; I confirm exact figures for your unit. Not financial advice.';
 
     var bd = document.querySelector('input[name="breakdown"]');

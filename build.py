@@ -532,13 +532,13 @@ def build_calculator():
       </form>
       <div class="calc-out" aria-live="polite">
         <div class="kpis">
-          <div class="kpi tile tilt"><span class="kl">Total to own</span><span class="kv"><b data-out="total">–</b></span><span class="kn">Price plus fees</span></div>
-          <div class="kpi tile tilt"><span class="kl">Before the keys</span><span class="kv"><b data-out="before">–</b></span><span class="kn">Booking, construction and fees</span></div>
-          <div class="kpi tile tilt"><span class="kl">Gross yield</span><span class="kv"><b data-out="gross">–</b></span><span class="kn">Annual rent over price</span></div>
-          <div class="kpi tile tilt"><span class="kl">Net yield</span><span class="kv"><b data-out="net">–</b></span><span class="kn">After service charge</span></div>
+          <div class="kpi tile float tilt"><span class="kl">Total to own</span><span class="kv"><b data-out="total">–</b></span><span class="kn">Price plus fees</span></div>
+          <div class="kpi tile float tilt"><span class="kl">Before the keys</span><span class="kv"><b data-out="before">–</b></span><span class="kn">Booking, construction and fees</span></div>
+          <div class="kpi tile float tilt"><span class="kl">Gross yield</span><span class="kv"><b data-out="gross">–</b></span><span class="kn">Annual rent over price</span></div>
+          <div class="kpi tile float tilt"><span class="kl">Net yield</span><span class="kv"><b data-out="net">–</b></span><span class="kn">After service charge</span></div>
         </div>
-        <div class="tile calc-table"><h3>Fees</h3><dl data-out="fees"></dl></div>
-        <div class="tile calc-table"><h3>Payment schedule</h3><ol class="sched" data-out="sched"></ol></div>
+        <div class="tile tilt calc-table"><h3>Fees</h3><dl data-out="fees"></dl></div>
+        <div class="tile tilt calc-table"><h3>Payment schedule</h3><ol class="sched" data-out="sched"></ol></div>
         <p class="cap" data-out="fx"></p>
       </div>
     </div>
