@@ -1,0 +1,205 @@
+{
+ "updated": "30 October 2026",
+ "dubai": [
+  {
+   "name": "Palm Springs",
+   "dev": "Nakheel",
+   "status": "Pre-launch",
+   "loc": "Hessyan First, Jebel Ali, on the mainland beside Palm Jebel Ali",
+   "type": "On request",
+   "price": "On request",
+   "note": "Official pricing, typologies and payment plan on request ahead of launch.",
+   "tag": "Hessyan First, Jebel Ali",
+   "img": "launch-img/palm-springs.jpg",
+   "acc": "plot",
+   "map": {
+    "lat": 24.951479,
+    "lng": 55.038241,
+    "z": 13,
+    "pin": true
+   }
+  },
+  {
+   "name": "Lunaya",
+   "dev": "Zaya",
+   "status": "Now selling",
+   "loc": "Jebel Ali (Saih Shuaib 1)",
+   "type": "4 and 5 bedroom villas",
+   "price": "On request",
+   "note": "40/60 payment plan. Handover 2029. Current release pricing on request.",
+   "tag": "Saih Shuaib 1, Jebel Ali",
+   "img": "launch-img/lunaya.jpg",
+   "acc": "plot",
+   "map": {
+    "lat": 24.911039,
+    "lng": 55.023257,
+    "z": 15,
+    "pin": true
+   }
+  },
+  {
+   "name": "Siora",
+   "dev": "Beyond",
+   "status": "Now selling",
+   "loc": "Dubai Islands (Island B), waterfront",
+   "type": "1 to 4 bedroom apartments and duplexes",
+   "price": "On request",
+   "note": "10/40/50 payment plan. Handover 2029. Current pricing on request.",
+   "tag": "Dubai Islands",
+   "img": "launch-img/siora.jpg",
+   "acc": "plot",
+   "map": {
+    "lat": 25.313542,
+    "lng": 55.320406,
+    "z": 15,
+    "pin": true
+   }
+  },
+  {
+   "name": "Collecta, The World Islands",
+   "dev": "SAMANA Collecta",
+   "status": "Just launched",
+   "loc": "The World Islands, 30 minutes from the mainland by yacht shuttle",
+   "type": "840 branded residences, studio to 4 bed, plus floating and tree villas",
+   "price": "Expected from below AED 2m",
+   "note": "AED 4bn+ flagship with an Italian luxury brand partner still to be named.",
+   "tag": "The World Islands",
+   "img": "launch-img/collecta.jpg",
+   "acc": "tbc",
+   "map": {
+    "lat": 25.2245,
+    "lng": 55.17,
+    "z": 12,
+    "pin": true
+   }
+  },
+  {
+   "name": "Christian A. Rockefeller Business Tower",
+   "dev": "LMD",
+   "status": "Just launched",
+   "loc": "Business Bay, by Sheikh Zayed Road, next to Millennium Tower and Paramount Midtown",
+   "type": "Grade A offices, from 1,077 sq ft to full floors",
+   "price": "On request",
+   "note": "87 floors, about 400 m. 50/50 payment plan. Completion Q2 2031.",
+   "tag": "Sheikh Zayed Road",
+   "img": "launch-img/rockefeller.jpg",
+   "acc": "plot",
+   "map": {
+    "lat": 25.194518,
+    "lng": 55.265435,
+    "z": 16,
+    "pin": true
+   }
+  },
+  {
+   "name": "AHS Twin Towers",
+   "dev": "AHS Properties",
+   "status": "Just launched",
+   "loc": "Sheikh Zayed Road, on the former Shangri-La Hotel site near Financial Centre Metro",
+   "type": "Grade A offices, about 1 million sq ft over G+49 floors, designed by Gensler",
+   "price": "On request",
+   "note": "AHS took the Shangri-La for AED 1.1bn in June and is converting it into freehold office floors, sold off-plan. Completion targeted for mid-2028.",
+   "tag": "Sheikh Zayed Road",
+   "acc": "plot",
+   "img": "launch-img/ahs.jpg",
+   "map": {
+    "lat": 25.2081947,
+    "lng": 55.271973,
+    "z": 16,
+    "pin": true
+   }
+  },
+  {
+   "name": "Emaar's next master community",
+   "dev": "Emaar with Dubai Holding",
+   "status": "Pre-launch",
+   "loc": "South-east Dubai, directly behind Dubai Hills Estate",
+   "type": "Mixed-use city: homes, a 5 and 6 bedroom villa enclave, offices, hotels",
+   "price": "On request",
+   "note": "Reported AED 200bn masterplan for about 150,000 residents. Name, release dates and pricing on request.",
+   "tag": "Beside Dubai Hills",
+   "img": "launch-img/emaar.jpg",
+   "acc": "area",
+   "map": {
+    "lat": 25.09,
+    "lng": 55.29,
+    "z": 12,
+    "pin": true
+   }
+  }
+ ],
+ "abudhabi": [
+  {
+   "name": "Manchester City Yas Residences",
+   "dev": "Ohana Development",
+   "status": "Now selling",
+   "loc": "Yas Canal, across from Yas Marina Circuit, near Ferrari World and SeaWorld",
+   "type": "Townhouses, duplexes and 4 and 5 bedroom villas",
+   "price": "From AED 3.59M",
+   "note": "Manchester City’s first branded homes worldwide. Phase 1 sold about AED 6bn in 72 hours; Phase 2 was 92% sold within two days. Handover phased to 2029.",
+   "tag": "Yas Canal, Yas Island",
+   "acc": "plot",
+   "img": "launch-img/mancity.jpg",
+   "map": {
+    "lat": 24.475771,
+    "lng": 54.621829,
+    "z": 15,
+    "pin": true
+   }
+  },
+  {
+   "name": "Imtiaz, Abu Dhabi launch",
+   "dev": "Imtiaz Developments",
+   "status": "Pre-launch",
+   "loc": "Yas Island",
+   "type": "On request",
+   "price": "On request",
+   "note": "Imtiaz has one of the strongest delivery records in Dubai. Details on request ahead of launch.",
+   "tag": "Yas Island",
+   "img": "launch-img/imtiaz.jpg",
+   "acc": "plot",
+   "map": {
+    "lat": 24.500028,
+    "lng": 54.631879,
+    "z": 15,
+    "pin": true
+   }
+  },
+  {
+   "name": "South Hills",
+   "dev": "Hudayriyat Island",
+   "status": "Pre-launch",
+   "loc": "Hudayriyat Island, southern district (HS2)",
+   "type": "On request",
+   "price": "On request",
+   "note": "Next release on Hudayriyat Island, where Golf Estates passed AED 13bn in sales within days of launch. Details on request.",
+   "tag": "Hudayriyat Island",
+   "img": "launch-img/south-hills.jpg",
+   "acc": "plot",
+   "map": {
+    "lat": 24.376909,
+    "lng": 54.383778,
+    "z": 13,
+    "pin": true
+   }
+  },
+  {
+   "name": "Binghatti, Abu Dhabi project",
+   "dev": "Binghatti",
+   "status": "Pre-launch",
+   "loc": "Yet to be revealed",
+   "type": "On request",
+   "price": "On request",
+   "note": "Binghatti's upcoming move into the capital. Details on request ahead of launch.",
+   "tag": "North of Zayed Airport",
+   "img": "launch-img/binghatti.jpg",
+   "acc": "area",
+   "map": {
+    "lat": 24.468,
+    "lng": 54.645,
+    "z": 13,
+    "pin": true
+   }
+  }
+ ]
+}

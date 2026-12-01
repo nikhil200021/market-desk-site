@@ -1,0 +1,9 @@
+site/
+site-current/
+src/static/reports/
+.impeccable/review/
+.impeccable/mocks/
+.impeccable/questions/
+.impeccable/config.local.json
+.DS_Store
+__pycache__/

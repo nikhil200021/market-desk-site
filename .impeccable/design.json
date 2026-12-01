@@ -1,0 +1,572 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-01T14:54:17+00:00",
+  "title": "Design System: The Market Desk by Nick",
+  "extensions": {
+    "colorMeta": {
+      "dubai-red": {
+        "role": "primary",
+        "displayName": "Dubai Line Red",
+        "canonical": "#E0312B",
+        "oklch": "oklch(59.2% 0.211 27.9)",
+        "tonalRamp": [
+          "#260000",
+          "#540000",
+          "#870004",
+          "#BE1416",
+          "#E44F44",
+          "#FF8577",
+          "#FFB3A6",
+          "#FFD9CE"
+        ]
+      },
+      "dubai-red-ink": {
+        "role": "primary",
+        "displayName": "Dubai Red Ink",
+        "canonical": "#B4211C",
+        "oklch": "oklch(49.9% 0.183 28.2)",
+        "tonalRamp": [
+          "#230000",
+          "#4F0102",
+          "#801712",
+          "#B42E26",
+          "#D95B4E",
+          "#F58C7F",
+          "#FFB8AC",
+          "#FFDCD2"
+        ]
+      },
+      "abu-dhabi-green": {
+        "role": "secondary",
+        "displayName": "Abu Dhabi Line Green",
+        "canonical": "#1FA35A",
+        "oklch": "oklch(63.1% 0.154 152.9)",
+        "tonalRamp": [
+          "#001201",
+          "#00320E",
+          "#005623",
+          "#007C3A",
+          "#38A060",
+          "#75C28D",
+          "#A7E2B7",
+          "#CFFCDA"
+        ]
+      },
+      "abu-dhabi-green-ink": {
+        "role": "secondary",
+        "displayName": "Abu Dhabi Green Ink",
+        "canonical": "#157A42",
+        "oklch": "oklch(51.1% 0.124 152.9)",
+        "tonalRamp": [
+          "#001102",
+          "#003014",
+          "#0A532B",
+          "#207944",
+          "#4F9C69",
+          "#82BF93",
+          "#B0DFBC",
+          "#D5F9DE"
+        ]
+      },
+      "launch-blue": {
+        "role": "tertiary",
+        "displayName": "Construction Blue",
+        "canonical": "#1E6FD9",
+        "oklch": "oklch(55.5% 0.179 257.4)",
+        "tonalRamp": [
+          "#00072A",
+          "#002359",
+          "#03418C",
+          "#1662C4",
+          "#4588E7",
+          "#79B0FE",
+          "#A8D3FF",
+          "#CFF1FF"
+        ]
+      },
+      "launch-blue-ink": {
+        "role": "tertiary",
+        "displayName": "Construction Blue Ink",
+        "canonical": "#1657AD",
+        "oklch": "oklch(46.8% 0.152 257.6)",
+        "tonalRamp": [
+          "#000925",
+          "#042551",
+          "#164382",
+          "#2A64B6",
+          "#5289D9",
+          "#82B0F2",
+          "#AFD3FF",
+          "#D4F1FF"
+        ]
+      },
+      "concourse-steel": {
+        "role": "neutral",
+        "displayName": "Concourse Steel",
+        "canonical": "#F3F4F1",
+        "oklch": "oklch(96.6% 0.004 121.6)",
+        "tonalRamp": [
+          "#0B0B0A",
+          "#262725",
+          "#454543",
+          "#666664",
+          "#898987",
+          "#ADAEAC",
+          "#D1D1CF",
+          "#EEEFED"
+        ]
+      },
+      "panel-white": {
+        "role": "neutral",
+        "displayName": "Panel White",
+        "canonical": "#FFFFFF",
+        "oklch": "oklch(100.0% 0.000 89.9)",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#262626",
+          "#454545",
+          "#666666",
+          "#898989",
+          "#AEAEAE",
+          "#D1D1D1",
+          "#EEEEEE"
+        ]
+      },
+      "sign-black": {
+        "role": "neutral",
+        "displayName": "Sign Black",
+        "canonical": "#14171A",
+        "oklch": "oklch(20.3% 0.008 248.2)",
+        "tonalRamp": [
+          "#0A0B0C",
+          "#252729",
+          "#434548",
+          "#63666A",
+          "#868A8D",
+          "#ABAEB1",
+          "#CFD1D4",
+          "#EDEFF0"
+        ]
+      },
+      "sign-black-raised": {
+        "role": "neutral",
+        "displayName": "Raised Sign",
+        "canonical": "#23282D",
+        "oklch": "oklch(27.4% 0.012 248.3)",
+        "tonalRamp": [
+          "#0A0B0D",
+          "#24272A",
+          "#41464A",
+          "#61676C",
+          "#848A8F",
+          "#AAAEB3",
+          "#CED1D5",
+          "#ECEFF2"
+        ]
+      },
+      "sign-rule": {
+        "role": "neutral",
+        "displayName": "Sign Rule",
+        "canonical": "#343A40",
+        "oklch": "oklch(34.5% 0.013 248.2)",
+        "tonalRamp": [
+          "#090B0D",
+          "#23272A",
+          "#41464A",
+          "#61676D",
+          "#848A90",
+          "#A9AFB4",
+          "#CDD1D6",
+          "#ECEFF2"
+        ]
+      },
+      "ink-secondary": {
+        "role": "neutral",
+        "displayName": "Secondary Ink",
+        "canonical": "#3E444A",
+        "oklch": "oklch(38.3% 0.013 248.2)",
+        "tonalRamp": [
+          "#090B0D",
+          "#24272A",
+          "#41464A",
+          "#61676D",
+          "#848A90",
+          "#AAAFB4",
+          "#CDD1D5",
+          "#ECEFF2"
+        ]
+      },
+      "ink-tertiary": {
+        "role": "neutral",
+        "displayName": "Tertiary Ink",
+        "canonical": "#61676E",
+        "oklch": "oklch(51.1% 0.013 252.2)",
+        "tonalRamp": [
+          "#090B0D",
+          "#24272A",
+          "#41454A",
+          "#61676D",
+          "#848A90",
+          "#AAAEB4",
+          "#CED1D6",
+          "#ECEFF2"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Rule",
+        "canonical": "#D5D8D2",
+        "oklch": "oklch(87.8% 0.009 128.6)",
+        "tonalRamp": [
+          "#0B0B0A",
+          "#262724",
+          "#444642",
+          "#656762",
+          "#888A85",
+          "#ADAFAB",
+          "#D0D1CE",
+          "#EEEFEC"
+        ]
+      },
+      "rule-soft": {
+        "role": "neutral",
+        "displayName": "Soft Rule",
+        "canonical": "#E4E6E1",
+        "oklch": "oklch(92.2% 0.007 124.5)",
+        "tonalRamp": [
+          "#0B0B0A",
+          "#262725",
+          "#444542",
+          "#656763",
+          "#888A86",
+          "#ADAEAB",
+          "#D0D1CF",
+          "#EEEFED"
+        ]
+      },
+      "chart-gold": {
+        "role": "data",
+        "displayName": "Chart Gold",
+        "canonical": "#C9A04A",
+        "oklch": "oklch(72.7% 0.115 83.6)",
+        "tonalRamp": [
+          "#140800",
+          "#362200",
+          "#5B4000",
+          "#835F00",
+          "#A68339",
+          "#C7AA71",
+          "#E5CEA2",
+          "#FEECCB"
+        ]
+      },
+      "chart-sand": {
+        "role": "data",
+        "displayName": "Chart Sand",
+        "canonical": "#BE9545",
+        "oklch": "oklch(69.3% 0.109 81.9)",
+        "tonalRamp": [
+          "#140800",
+          "#362200",
+          "#5B3F00",
+          "#835F06",
+          "#A6833F",
+          "#C7AA75",
+          "#E5CEA5",
+          "#FEECCD"
+        ]
+      },
+      "chart-teal": {
+        "role": "data",
+        "displayName": "Chart Teal",
+        "canonical": "#4F9584",
+        "oklch": "oklch(61.9% 0.076 176.0)",
+        "tonalRamp": [
+          "#000F0B",
+          "#072E26",
+          "#1C4F44",
+          "#327464",
+          "#5B9788",
+          "#8ABAAD",
+          "#B5DAD0",
+          "#D9F6EE"
+        ]
+      },
+      "chart-green-teal": {
+        "role": "data",
+        "displayName": "Chart Green-Teal",
+        "canonical": "#5FA37A",
+        "oklch": "oklch(65.9% 0.093 156.3)",
+        "tonalRamp": [
+          "#001005",
+          "#092E1B",
+          "#1F5035",
+          "#367551",
+          "#5E9874",
+          "#8CBB9D",
+          "#B7DCC3",
+          "#DBF7E4"
+        ]
+      },
+      "chart-grey": {
+        "role": "data",
+        "displayName": "Chart Grey",
+        "canonical": "#9A938A",
+        "oklch": "oklch(66.7% 0.015 74.4)",
+        "tonalRamp": [
+          "#0D0B08",
+          "#292622",
+          "#49443E",
+          "#6B655D",
+          "#8E8880",
+          "#B2ADA6",
+          "#D4D0CB",
+          "#F1EEEA"
+        ]
+      },
+      "chart-copper": {
+        "role": "data",
+        "displayName": "Chart Copper",
+        "canonical": "#BA6B3C",
+        "oklch": "oklch(60.7% 0.118 49.8)",
+        "tonalRamp": [
+          "#1A0400",
+          "#401A01",
+          "#6A3410",
+          "#985023",
+          "#BC754D",
+          "#DA9F7E",
+          "#F5C5AC",
+          "#FFE6D2"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Current stop headline on home and edition pages."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Platform (section) headings, led by a line-colour bar."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Launch station names, figure titles, ticket head."
+      },
+      "numeral": {
+        "displayName": "Numeral",
+        "purpose": "KPI values on departure boards, facts; tabular."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Default text."
+      },
+      "reading": {
+        "displayName": "Reading",
+        "purpose": "Edition body copy, max 64ch."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Field labels, board row heads, spec keys, chips."
+      },
+      "signage": {
+        "displayName": "Signage",
+        "purpose": "Nav links, buttons, more links, stop dates."
+      },
+      "city-arabic": {
+        "displayName": "City Arabic",
+        "purpose": "The two Arabic city names only."
+      }
+    },
+    "shadows": [
+      {
+        "name": "lifted-panel",
+        "value": "0 1px 2px rgba(20,23,26,.06), 0 12px 32px -12px rgba(20,23,26,.18)",
+        "purpose": "Departure board, ticket form, station card hover."
+      },
+      {
+        "name": "station-ring",
+        "value": "0 0 0 5px #fff, 0 0 0 8px #14171A",
+        "purpose": "Current stop on a line strip."
+      },
+      {
+        "name": "train",
+        "value": "0 2px 6px rgba(0,0,0,.25)",
+        "purpose": "The train marker only."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(.16,1,.3,1)",
+        "purpose": "All state transitions and the train run."
+      },
+      {
+        "name": "train-run",
+        "value": "transform 1.6s cubic-bezier(.16,1,.3,1)",
+        "purpose": "Train travels once to the current stop on load; skipped under reduced motion."
+      },
+      {
+        "name": "hover",
+        "value": "0.2s to 0.35s; dots scale 1.15 to 1.18, cards lift 3px, images scale 1.04 over 0.8s",
+        "purpose": "Small hover feedback."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "all transitions and animations off",
+        "purpose": "prefers-reduced-motion: reduce."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "tiny",
+        "value": "420px"
+      },
+      {
+        "name": "phone",
+        "value": "820px"
+      },
+      {
+        "name": "tablet",
+        "value": "1080px"
+      }
+    ],
+    "focus": {
+      "value": "outline: 3px solid #1E6FD9; outline-offset: 3px",
+      "fieldFocus": "border-color #14171A; box-shadow 0 0 0 3px rgba(30,111,217,.25)"
+    }
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Default action: report request submit, launch details.",
+      "html": "<button class=\"ds-btn\">Send me the report</button>",
+      "css": ":host{--ground:#F3F4F1;--panel:#FFFFFF;--sign:#14171A;--sign-2:#23282D;--sign-rule:#343A40;--ink:#14171A;--ink-2:#3E444A;--ink-3:#61676E;--rule:#D5D8D2;--rule-2:#E4E6E1;--dxb:#E0312B;--dxb-ink:#B4211C;--auh:#1FA35A;--auh-ink:#157A42;--new:#1E6FD9;--new-ink:#1657AD;--sign-face:'Barlow Condensed','Arial Narrow',sans-serif;--text-face:'Barlow',system-ui,sans-serif;--ease:cubic-bezier(.16,1,.3,1)} .ds-btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border:0;border-radius:4px;background:var(--sign);color:#fff;font:700 18px/1 var(--sign-face);letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:background .25s var(--ease),transform .25s var(--ease)} .ds-btn:hover{background:var(--dxb-ink)} .ds-btn:active{transform:translateY(1px)} .ds-btn:focus-visible{outline:3px solid var(--new);outline-offset:3px}"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Secondary action, usually WhatsApp.",
+      "html": "<button class=\"ds-btn-ghost\"><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.9s.7-2.1 1-2.4c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.1.1.6-.1 1.2z\"/></svg><span>Message Nick</span></button>",
+      "css": ":host{--ground:#F3F4F1;--panel:#FFFFFF;--sign:#14171A;--sign-2:#23282D;--sign-rule:#343A40;--ink:#14171A;--ink-2:#3E444A;--ink-3:#61676E;--rule:#D5D8D2;--rule-2:#E4E6E1;--dxb:#E0312B;--dxb-ink:#B4211C;--auh:#1FA35A;--auh-ink:#157A42;--new:#1E6FD9;--new-ink:#1657AD;--sign-face:'Barlow Condensed','Arial Narrow',sans-serif;--text-face:'Barlow',system-ui,sans-serif;--ease:cubic-bezier(.16,1,.3,1)} .ds-btn-ghost{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border:0;border-radius:4px;background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink);font:700 18px/1 var(--sign-face);letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:background .25s var(--ease),color .25s var(--ease)} .ds-btn-ghost:hover{background:var(--ink);color:#fff} .ds-btn-ghost:focus-visible{outline:3px solid var(--new);outline-offset:3px}"
+    },
+    {
+      "name": "Field",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Ticket form field with condensed uppercase label.",
+      "html": "<label class=\"ds-field\"><span>Email</span><input type=\"email\" placeholder=\"you@example.com\"></label>",
+      "css": ":host{--ground:#F3F4F1;--panel:#FFFFFF;--sign:#14171A;--sign-2:#23282D;--sign-rule:#343A40;--ink:#14171A;--ink-2:#3E444A;--ink-3:#61676E;--rule:#D5D8D2;--rule-2:#E4E6E1;--dxb:#E0312B;--dxb-ink:#B4211C;--auh:#1FA35A;--auh-ink:#157A42;--new:#1E6FD9;--new-ink:#1657AD;--sign-face:'Barlow Condensed','Arial Narrow',sans-serif;--text-face:'Barlow',system-ui,sans-serif;--ease:cubic-bezier(.16,1,.3,1)} .ds-field{display:block;max-width:360px} .ds-field span{display:block;margin-bottom:6px;font:600 15px/1 var(--sign-face);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)} .ds-field input{width:100%;box-sizing:border-box;min-height:48px;padding:0 14px;border:1.5px solid #B9BEB7;border-radius:4px;background:#fff;color:var(--ink);font:500 17px/1 var(--text-face);caret-color:var(--dxb);transition:border-color .2s,box-shadow .2s} .ds-field input::placeholder{color:#686E75} .ds-field input:hover{border-color:#8E948C} .ds-field input:focus{outline:0;border-color:var(--sign);box-shadow:0 0 0 3px rgba(30,111,217,.25)}"
+    },
+    {
+      "name": "Masthead",
+      "kind": "nav",
+      "refersTo": "nav-link",
+      "description": "Station sign band with line-pip nav.",
+      "html": "<header class=\"ds-mast\"><a class=\"ds-brand\"><b>The Market Desk</b><span>by Nick</span></a><nav><a aria-current=\"page\"><i class=\"ds-pip ds-two\"></i>Editions</a><a><i class=\"ds-pip\" style=\"--c:#1E6FD9\"></i>Launches</a><a>About</a></nav></header>",
+      "css": ":host{--ground:#F3F4F1;--panel:#FFFFFF;--sign:#14171A;--sign-2:#23282D;--sign-rule:#343A40;--ink:#14171A;--ink-2:#3E444A;--ink-3:#61676E;--rule:#D5D8D2;--rule-2:#E4E6E1;--dxb:#E0312B;--dxb-ink:#B4211C;--auh:#1FA35A;--auh-ink:#157A42;--new:#1E6FD9;--new-ink:#1657AD;--sign-face:'Barlow Condensed','Arial Narrow',sans-serif;--text-face:'Barlow',system-ui,sans-serif;--ease:cubic-bezier(.16,1,.3,1)} .ds-mast{display:flex;align-items:center;gap:24px;min-height:68px;padding:0 24px;background:var(--sign);color:#fff} .ds-brand{display:flex;align-items:baseline;gap:10px;white-space:nowrap} .ds-brand b{font:700 26px/1 var(--sign-face);letter-spacing:.06em;text-transform:uppercase} .ds-brand span{font:500 19px/1 var(--sign-face);color:#C4C9CE} .ds-mast nav{display:flex;gap:4px;margin-left:auto} .ds-mast nav a{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:4px;font:600 17px/1 var(--sign-face);letter-spacing:.06em;text-transform:uppercase;color:#E6E8EA;cursor:pointer;transition:background .2s} .ds-mast nav a:hover{background:var(--sign-2)} .ds-mast nav a[aria-current=page]{background:#fff;color:var(--sign)} .ds-pip{width:12px;height:12px;border-radius:50%;background:var(--c,#fff);box-shadow:0 0 0 2px var(--sign)} .ds-two{background:linear-gradient(90deg,var(--dxb) 50%,var(--auh) 50%)}"
+    },
+    {
+      "name": "Chips",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Launch meta and status.",
+      "html": "<div class=\"ds-chips\"><span class=\"ds-chip ds-now\">Now launching</span><span class=\"ds-chip ds-st\">Announced</span><span class=\"ds-chip\">Apartments</span></div>",
+      "css": ":host{--ground:#F3F4F1;--panel:#FFFFFF;--sign:#14171A;--sign-2:#23282D;--sign-rule:#343A40;--ink:#14171A;--ink-2:#3E444A;--ink-3:#61676E;--rule:#D5D8D2;--rule-2:#E4E6E1;--dxb:#E0312B;--dxb-ink:#B4211C;--auh:#1FA35A;--auh-ink:#157A42;--new:#1E6FD9;--new-ink:#1657AD;--sign-face:'Barlow Condensed','Arial Narrow',sans-serif;--text-face:'Barlow',system-ui,sans-serif;--ease:cubic-bezier(.16,1,.3,1)} .ds-chips{display:flex;gap:8px;flex-wrap:wrap} .ds-chip{display:inline-flex;align-items:center;min-height:28px;padding:0 10px;border-radius:3px;background:#ECEEEA;font:600 14px/1 var(--sign-face);letter-spacing:.07em;text-transform:uppercase;color:var(--ink-2)} .ds-st{background:var(--sign);color:#fff} .ds-now{background:var(--new);color:#fff}"
+    },
+    {
+      "name": "Line Strip",
+      "kind": "custom",
+      "refersTo": null,
+      "description": "Signature: the line diagram is the navigation; current stop filled and ringed.",
+      "html": "<ol class=\"ds-stops\"><li><a class=\"ds-stop\"><i></i><time>24 Nov</time></a></li><li><a class=\"ds-stop\"><i></i><time>25 Nov</time></a></li><li><a class=\"ds-stop\"><i></i><time>26 Nov</time></a></li><li><a class=\"ds-stop ds-here\"><i></i><time>28 Nov</time></a></li></ol>",
+      "css": ":host{--ground:#F3F4F1;--panel:#FFFFFF;--sign:#14171A;--sign-2:#23282D;--sign-rule:#343A40;--ink:#14171A;--ink-2:#3E444A;--ink-3:#61676E;--rule:#D5D8D2;--rule-2:#E4E6E1;--dxb:#E0312B;--dxb-ink:#B4211C;--auh:#1FA35A;--auh-ink:#157A42;--new:#1E6FD9;--new-ink:#1657AD;--sign-face:'Barlow Condensed','Arial Narrow',sans-serif;--text-face:'Barlow',system-ui,sans-serif;--ease:cubic-bezier(.16,1,.3,1)} .ds-stops{--line:var(--dxb);position:relative;display:grid;grid-template-columns:repeat(4,96px);list-style:none;margin:0;padding:24px 0 18px;background:var(--panel)} .ds-stops::before{content:'';position:absolute;left:48px;right:48px;top:36px;height:8px;border-radius:4px;background:var(--line)} .ds-stop{position:relative;display:flex;flex-direction:column;align-items:center;cursor:pointer;color:var(--ink);text-decoration:none} .ds-stop i{position:relative;z-index:1;width:24px;height:24px;box-sizing:border-box;border-radius:50%;background:#fff;border:5px solid var(--line);transition:transform .25s var(--ease)} .ds-stop:hover i{transform:scale(1.18)} .ds-stop time{margin-top:10px;font:700 16px/1 var(--sign-face);letter-spacing:.05em;text-transform:uppercase} .ds-here i{background:var(--line);box-shadow:0 0 0 5px #fff,0 0 0 8px var(--sign)} .ds-here time{background:var(--sign);color:#fff;padding:5px 8px 4px;border-radius:3px;margin-top:8px}"
+    },
+    {
+      "name": "Departure Board",
+      "kind": "card",
+      "refersTo": "departure-board",
+      "description": "Signature: KPIs on a black sign panel in tabular figures.",
+      "html": "<div class=\"ds-board\"><div class=\"ds-bh\"><span>The numbers</span><span>28 Nov · Dubai</span></div><div class=\"ds-row\"><span class=\"ds-k\"><i style=\"--k:#4F9584\"></i>Transactions</span><b>1,482<small>deals</small></b></div><div class=\"ds-row\"><span class=\"ds-k\"><i style=\"--k:#C9A04A\"></i>Value</span><b>5.1<small>AED bn</small></b></div></div>",
+      "css": ":host{--ground:#F3F4F1;--panel:#FFFFFF;--sign:#14171A;--sign-2:#23282D;--sign-rule:#343A40;--ink:#14171A;--ink-2:#3E444A;--ink-3:#61676E;--rule:#D5D8D2;--rule-2:#E4E6E1;--dxb:#E0312B;--dxb-ink:#B4211C;--auh:#1FA35A;--auh-ink:#157A42;--new:#1E6FD9;--new-ink:#1657AD;--sign-face:'Barlow Condensed','Arial Narrow',sans-serif;--text-face:'Barlow',system-ui,sans-serif;--ease:cubic-bezier(.16,1,.3,1)} .ds-board{max-width:440px;background:var(--sign);color:#fff;border-radius:6px;overflow:hidden;box-shadow:0 1px 2px rgba(20,23,26,.06),0 12px 32px -12px rgba(20,23,26,.18)} .ds-bh{display:flex;justify-content:space-between;padding:12px 20px;border-bottom:1px solid var(--sign-rule);font:600 15px/1 var(--sign-face);letter-spacing:.1em;text-transform:uppercase;color:#AEB4BA} .ds-bh span:first-child{color:#fff} .ds-row{display:flex;justify-content:space-between;align-items:baseline;padding:14px 20px;border-bottom:1px solid var(--sign-rule)} .ds-row:last-child{border-bottom:0} .ds-k{font:600 16px/1.15 var(--sign-face);letter-spacing:.08em;text-transform:uppercase;color:#D9DDE0} .ds-k i{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--k);margin-right:10px} .ds-row b{font:700 36px/1 var(--sign-face);font-variant-numeric:tabular-nums} .ds-row small{font-size:15px;font-weight:600;color:#AEB4BA;margin-left:4px}"
+    },
+    {
+      "name": "Ticket Head",
+      "kind": "card",
+      "refersTo": "ticket",
+      "description": "Signature: the report form as a ticket with a PDF tab.",
+      "html": "<div class=\"ds-ticket\"><div class=\"ds-th\"><span class=\"ds-pdf\">PDF</span><h2>Get the full report</h2><p>The full edition as a PDF, with every source. Free.</p></div><div class=\"ds-tb\"><button class=\"ds-tbtn\">Send me the report</button></div></div>",
+      "css": ":host{--ground:#F3F4F1;--panel:#FFFFFF;--sign:#14171A;--sign-2:#23282D;--sign-rule:#343A40;--ink:#14171A;--ink-2:#3E444A;--ink-3:#61676E;--rule:#D5D8D2;--rule-2:#E4E6E1;--dxb:#E0312B;--dxb-ink:#B4211C;--auh:#1FA35A;--auh-ink:#157A42;--new:#1E6FD9;--new-ink:#1657AD;--sign-face:'Barlow Condensed','Arial Narrow',sans-serif;--text-face:'Barlow',system-ui,sans-serif;--ease:cubic-bezier(.16,1,.3,1)} .ds-ticket{max-width:400px;background:var(--panel);border:1px solid var(--rule);border-radius:6px;overflow:hidden;box-shadow:0 1px 2px rgba(20,23,26,.06),0 12px 32px -12px rgba(20,23,26,.18)} .ds-th{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;padding:18px 22px 16px;background:var(--sign);color:#fff} .ds-th h2{margin:0;font:700 28px/1 var(--sign-face);letter-spacing:.02em;text-transform:uppercase} .ds-th p{margin:0;color:#C4C9CE;font:400 15px/1.4 var(--text-face)} .ds-pdf{grid-column:2;grid-row:1/span 2;display:grid;place-items:center;width:52px;height:60px;border-radius:4px;background:#fff;color:var(--sign);font:700 15px/1 var(--sign-face);letter-spacing:.06em;position:relative} .ds-pdf::after{content:'';position:absolute;top:0;right:0;border-style:solid;border-width:0 14px 14px 0;border-color:transparent var(--sign) var(--dxb) transparent} .ds-tb{padding:20px 22px 22px} .ds-tbtn{width:100%;min-height:48px;border:0;border-radius:4px;background:var(--sign);color:#fff;font:700 18px/1 var(--sign-face);letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:background .25s var(--ease)} .ds-tbtn:hover{background:var(--dxb-ink)} .ds-tbtn:focus-visible{outline:3px solid var(--new);outline-offset:3px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Market Is a Metro Line",
+    "overview": "The whole site is a bright station concourse in the Dubai Metro and RTA wayfinding tradition. Every dated edition is a stop on its city's line; every upcoming launch is a station on the line still being built. Navigation is literal: a thick coloured line strip runs under the masthead, its round stop markers are links, and edition pages carry previous stop and next stop controls along the same line. A small black train runs once along the strip to today's stop on load, and stays docked there.\n\nThe ground is pale steel, the signs are near-black panels carrying white condensed capitals, and colour is reserved for the lines themselves. Density is that of transit signage: big condensed headlines set tight, numbers on black departure boards in tabular figures, and short plain text under them. The site reads like a private research desk that happens to be laid out as a transit map, never as a property portal. It rejects the category's skyline photo with gold luxury trim and the generic blog grid of posts.\n\nMaterial is flat paint and printed panels: no glass, no smooth colour gradients, no stock skylines. Depth comes from the contrast of black sign panels on a light ground, with one soft lifted shadow reserved for the panels that hold numbers and the form.",
+    "keyCharacteristics": [
+      "Three line colours with one meaning each: Dubai red, Abu Dhabi green, launches blue (the line under construction).",
+      "Thick round-capped line strips with round stop markers; a solid line for published editions, a dashed open end for what is not built yet.",
+      "Near-black sign panels with white Barlow Condensed capitals for the masthead, boards, ticket head, footer and dark sections.",
+      "Bilingual city names: Arabic in Noto Kufi, set only for \"Dubai\" and \"Abu Dhabi\".",
+      "Tabular figures for every number that is compared.",
+      "Phone first: line strips scroll horizontally, the launch line turns vertical, the form sits within the first two screens."
+    ],
+    "rules": [
+      {
+        "name": "The One Line, One Meaning Rule",
+        "body": "Red is Dubai, green is Abu Dhabi, blue is launches. A line colour never decorates anything that is not on that line, and the chart inks never stand in for a line.",
+        "section": "colors"
+      },
+      {
+        "name": "The Ink Variant Rule",
+        "body": "White text never sits on a bright line colour. Any filled surface carrying white text uses the line's -ink variant.",
+        "section": "colors"
+      },
+      {
+        "name": "The Captions Name the Colours Rule",
+        "body": "Chart inks change only together with the captions that name them.",
+        "section": "colors"
+      },
+      {
+        "name": "The Signs Are Condensed Rule",
+        "body": "Anything that names, labels, counts or directs is Barlow Condensed; anything that explains is Barlow. Never set paragraphs in the condensed face.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Numbers Rule",
+        "body": "Every compared figure (KPIs, facts, chart values) uses tabular figures.",
+        "section": "typography"
+      },
+      {
+        "name": "The Two Words of Arabic Rule",
+        "body": "The Arabic face is loaded for the two city names only and appears beside the English name, never alone and never for other copy.",
+        "section": "typography"
+      },
+      {
+        "name": "The Proof and the Ask Rule",
+        "body": "Only the panels that hold numbers or the form lift off the ground. Everything else stays flat.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do give every edition, launch and section exactly one line colour, set through the city class, and use its -ink variant for any white text on colour.",
+      "Do draw lines as 8px rounded strips with circular stop rings, and end unbuilt lines in a dashed segment.",
+      "Do set signs, labels, dates and numbers in Barlow Condensed capitals, and compared numbers in tabular figures.",
+      "Do keep sign panels near-black (#14171A) with white or light grey text, and the page ground pale steel (#F3F4F1).",
+      "Do keep chart inks to the six-colour data palette, inside charts and KPI swatches only.",
+      "Do keep motion to the single train run and small hover moves (stop dots scale, cards lift 3px, images zoom 4%), all removed under reduced motion.",
+      "Do keep copy plain and dated, with no em dashes and none of the words buy, buyer, purchase, money, cash or cheapest."
+    ],
+    "donts": [
+      "Don't use a line colour for decoration, or use one city's colour on another city's content.",
+      "Don't set white text on the bright line colours (#E0312B, #1FA35A, #1E6FD9).",
+      "Don't use smooth colour gradients, glass or blur effects, or stock skyline photography. Gradient syntax is fine only for the hard-edged dashed line ends and the split pip.",
+      "Don't set body copy in the condensed face, or use the Arabic face for anything except the two city names.",
+      "Don't add shadows to surfaces that hold neither numbers nor the form.",
+      "Don't recolour chart inks without updating the captions that name them."
+    ]
+  }
+}
