@@ -12,7 +12,7 @@
            {"id": "uae1", "label": "UAE national, first home, AED 5M or less", "max": 85},
            {"id": "uae1big", "label": "UAE national, first home, above AED 5M", "max": 75},
            {"id": "uaeinv", "label": "UAE national, second home or investment", "max": 65},
-           {"id": "offplan", "label": "Off-plan, any buyer", "max": 50}
+           {"id": "offplan", "label": "Off-plan, all investors", "max": 50}
          ]},
  "bank": {"name": "Emirates NBD", "source": "Emirates NBD Home Loan Key Facts Statement (02/2026)",
           "url": "https://cdn.emiratesnbd.com/enbd/files/pdf/kfs_home_loan_fixed_and_variable_interest_rate.pdf",
